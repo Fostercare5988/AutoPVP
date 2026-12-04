@@ -1,0 +1,25 @@
+## Interface: 11200
+## Title: |cffff9e38AutoPVP|r |cffffd6a8[Fostercare5988]|r
+## Notes: Battlegrounds, arenas and open-world PvP: queues, timers, enemy frames, flag carriers and stealth warnings, with settings for each place
+## Author: Fostercare5988
+## X-Maintainer: Fostercare5988
+## Version: 1.0.0
+## IconTexture: Interface\AddOns\AutoPVP\media\AutoPVP-Icon
+## SavedVariables: AutoPVPDB
+## LoadSavedVariablesFirst: 1
+Core.lua
+Bars.lua
+Queue.lua
+Objectives.lua
+Track.lua
+Roster.lua
+Arena.lua
+Rows.lua
+Pets.lua
+Spells.lua
+Stealth.lua
+Carriers.lua
+FlagWatch.lua
+Spy.lua
+Pages.lua
+Minimap.lua
