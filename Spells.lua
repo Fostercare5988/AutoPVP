@@ -25,7 +25,7 @@ local HOLD = {
     [2] = { 5, "disorient" }, [10] = { 5, "sleep" }, [20] = { 5, "shackle" },
     [9] = { 3, "silence" }, [3] = { 2, "disarm" }, [7] = { 1, "root" }, [13] = { 1, "root" },
 }
-local INTERRUPT = 26 -- "interrupted": Kick, Pummel, Counterspell, Earth Shock. UNVERIFIED that they carry it.
+local INTERRUPT = 26 -- MECHANIC_INTERRUPT (vmangos SpellDefines.h). UNVERIFIED that Kick, Pummel, Counterspell, Earth Shock carry it.
 local FACTOR = { 1, 0.5, 0.25 }
 local RESET = 15
 local NEXT = { "½", "¼", "IMM" }

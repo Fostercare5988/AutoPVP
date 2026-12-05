@@ -28,8 +28,8 @@ T.LABEL = { STEALTH = "|cffc7b5ffSTEALTH|r", PROWL = "|cffd2c2ffPROWL|r", VANISH
 -- rank and the server's own spells count (OctoWoW's Spiritwalk racial: 12 s
 -- invisible; the player, 2026-11-30: "when I find stealthers or invis or prowl
 -- targets, nothing happens"). A passive is no hiding (### C_Spell.IsSpellPassive).
--- UNVERIFIED: aura codes 16 (stealth) and 18 (invisibility), the standard
--- numbering that ClassicAPI's own example follows (29: a stat).
+-- Aura codes 16 (SPELL_AURA_MOD_STEALTH) and 18 (SPELL_AURA_MOD_INVISIBILITY):
+-- vmangos SpellAuraDefines.h, the core NamPower's EVENTS.md links.
 local function Hides(spell)
     if not spell then return nil end
     if HIDES[spell] == nil then
