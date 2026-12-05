@@ -197,7 +197,7 @@ end
 local notEnemy = {}
 local function Far(guid)
     if byGUID[guid] or notEnemy[guid] or not string.find(guid, "^0x00000000") then return end
-    if not See(guid, guid) and UnitExists(guid) and not UnitIsDeadOrGhost(guid) then notEnemy[guid] = true end
+    if not See(guid, guid) and UnitExists(guid) and not UnitIsDeadOrGhost(guid) then notEnemy[guid] = true end -- vanillaforge-ignore: visibility-polled (one look per far GUID)
 end
 local ON = {
     NAME_PLATE_UNIT_ADDED = Plate,

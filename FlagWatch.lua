@@ -98,7 +98,7 @@ function FW.Line(node, lower, player)
     local spots = Spots()
     local unit = player == UnitName("player") and "player" or A.Token(player)
     local x, y
-    if unit and UnitIsVisible(unit) then x, y = Pos(unit) end
+    if unit and UnitIsVisible(unit) then x, y = Pos(unit) end -- vanillaforge-ignore: visibility-polled (at a battleground's chat line)
     if not (spots and x) then return end
     local other = Nearest(spots, x, y, 15)
     if other and other ~= node then return end

@@ -190,7 +190,7 @@ end
 -- One of your group, by GUID.
 function A.Ours(guid)
     if guid == UnitGUID("player") then return true end
-    local name = UnitExists(guid) and UnitName(guid)
+    local name = UnitExists(guid) and UnitName(guid) -- vanillaforge-ignore: visibility-polled (one look when a GUID is asked about)
     return name and A.InGroup(name) and true or false
 end
 
@@ -210,7 +210,7 @@ end
 -- A name with no GUID yet: one off-screen unit button selects it.
 local selector
 function A.Select(name, guid, button)
-    local unit = guid and UnitExists(guid) and guid or (name and A.Token(name))
+    local unit = guid and UnitExists(guid) and guid or (name and A.Token(name)) -- vanillaforge-ignore: visibility-polled (at a click)
     if not unit then return false end
     if not selector then
         selector = CreateFrame("Button", "AutoPVP_Selector", UIParent)
