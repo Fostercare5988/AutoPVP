@@ -22,7 +22,7 @@ local function Drag()
     Place()
 end
 
--- The menu (API.md, Menus and dropdowns), built each time it opens. A switch goes
+-- The menu (XMLUtil.md, Menus and dropdowns), built each time it opens. A switch goes
 -- through the page's setting, so the page and the frames follow it.
 local function Menu(_, root)
     local place, set = A.zone.place, A.zone.set

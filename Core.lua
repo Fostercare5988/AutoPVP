@@ -1,7 +1,7 @@
 -- AutoPVP: battlegrounds, arenas and the open world with less clicking and more
 -- knowledge. Core: the saved table and its places, the zone, the side you play on,
 -- unit buttons, movable frames, the warning card and the distance look (gap 1).
--- Doc headings are ClassicAPI's docs/API.md; "FrameXML" is the client's own code.
+-- Doc headings are ClassicAPI's docs/api; "FrameXML" is the client's own code.
 if not CLASSIC_API_VERSION then error("AutoPVP needs ClassicAPI.", 0) end
 if not GetNampowerVersion then error("AutoPVP needs NamPower.", 0) end
 
