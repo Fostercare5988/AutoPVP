@@ -32,10 +32,11 @@ local function Line(e)
     return A.Colored(e.name, e.class) .. " is stealthed " .. (e.yards and e.yards .. " yd away" or "nearby")
 end
 local function Hold(e)
+    if not A.zone.set.stealth then e = nil end -- the place's switch
     onCard = e
     if not e then
         -- The sample stands until the preview ends, to be dragged.
-        if not A.previewing then return card:Hide() end
+        if not (A.previewing and A.here.stealth) then return card:Hide() end
         return card:Warn("|cffff4040STEALTH|r", "Thandril is stealthed 14 yd away", "Interface\\Icons\\Ability_Stealth", nil, nil, nil, true)
     end
     e.onCardAs = e.stealth
@@ -80,12 +81,14 @@ function C.Detect(e)
     end
     e.detected = on
     if on then
-        A.Log("card", e.name .. " " .. e.stealth)
         seen[#seen + 1] = e
         local yards = A.Yards(e.guid, true)
         e.yards = yards and math.floor(yards + 0.5)
         Hold(e)
-        Sound(e)
+        if onCard then -- not with its switch off
+            A.Log("card", e.name .. " " .. e.stealth)
+            Sound(e)
+        end
     else
         for i = #seen, 1, -1 do
             if seen[i] == e then
@@ -108,6 +111,7 @@ end
 -- An arena's hidden enemy casts on you or your group (a Sap, an opener): a card for
 -- 4.5 s, then the stealth card again if you still see one. 3 s between two of one enemy.
 function C.Ambush(e, spell, target)
+    if not A.zone.set.stealth then return end
     local now = GetTime()
     if e.ambushAt and now - e.ambushAt < 3 then return end
     e.ambushAt = now
@@ -122,6 +126,7 @@ end
 -- the alert waits until he can be attacked. UNVERIFIED: that the other team is
 -- not attackable before the start.
 function C.Drink(e, aura)
+    if not A.zone.set.drink then return end
     if not (aura.name and string.find(aura.name, "Drink", 1, true) and UnitCanAttack("player", e.guid)) then return end
     if e.drankAt and GetTime() - e.drankAt < 10 then return end
     e.drankAt = GetTime()

@@ -19,19 +19,27 @@ local LEARNED = { places = true, ticks = true, spots = true, arenaLog = true, dr
 
 -- The places: each has its own settings, hidden racials and frame positions (the
 -- player, 2026-12-04: "when we make settings for WSG, those settings should be
--- saved just for WSG, and same with the other places"). In the pages' order.
+-- saved just for WSG, and same with the other places"). In the pages' order; a
+-- place has the switches its defaults name, and its pages show those.
 local function Place(key, name, own)
-    own.barWidth, own.barHeight, own.sounds, own.sapClick = 200, 22, true, false
-    if own.width then
-        own.queue, own.leave, own.rejoin, own.show, own.yards = false, true, false, true, true
+    own.barWidth, own.barHeight, own.stealth, own.sounds, own.sapClick = 200, 22, true, true, false
+    if own.width then -- a match: queued for, with an enemy frame
+        own.queue, own.leave, own.rejoin, own.show = false, true, false, true
+        own.yards, own.casts, own.trinket, own.targets = true, true, true, true
+    end
+    if own.release then -- a battleground: who is in range, and its timers
+        own.range, own.start, own.healer, own.objectives = true, true, true, true
     end
     return { key = key, name = name, defaults = own }
 end
 A.PLACES = {
-    Place("wsg", "Warsong Gulch", { teams = "fa", release = true, realm = false, width = 195, height = 25, text = 20 }),
-    Place("ab", "Arathi Basin", { teams = "fa", release = true, realm = false, width = 145, height = 20, text = 15 }),
+    Place("wsg", "Warsong Gulch", { teams = "fa", release = true, realm = false, width = 195, height = 25, text = 20,
+        carriers = true }),
+    Place("ab", "Arathi Basin", { teams = "fa", release = true, realm = false, width = 145, height = 20, text = 15,
+        estimate = true, flagWatch = true }),
     Place("av", "Alterac Valley", { release = true, realm = false, width = 210, height = 20, text = 11 }),
-    Place("arena", "Arenas", { kind = "skirmish", realm = true, width = 200, height = 32, text = 21 }),
+    Place("arena", "Arenas", { kind = "skirmish", realm = true, width = 200, height = 32, text = 21,
+        power = true, cooldowns = true, pets = true, drink = true }),
     Place("world", "Open World", { spy = true, spyRows = 10 }),
 }
 

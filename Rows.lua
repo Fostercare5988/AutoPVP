@@ -126,6 +126,9 @@ local function Layout(r, i)
     r.mark:SetHeight(h)
     IconSize(r.trinket, h)
     IconSize(r.racial, h)
+    -- The racial takes the trinket's place when the trinket is switched off.
+    r.racial:ClearAllPoints()
+    if s.trinket then r.racial:SetPoint("RIGHT", r.trinket, "LEFT", -2, 0) else r.racial:SetPoint("RIGHT", r, "LEFT", -3, 0) end
     r.stealthIcon:SetWidth(h - 4)
     r.stealthIcon:SetHeight(h - 4)
     r.lead = nil -- the name is placed again at the next draw
@@ -142,7 +145,7 @@ local function Layout(r, i)
     for j = 1, #r.lane do PlaceLane(r, j) end
 end
 -- Between two rows: an arena has the power bar there.
-function V.Gap() return A.place == "arena" and 9 or 3 end
+function V.Gap() return A.place == "arena" and A.here.power and 9 or 3 end
 
 -- Shift-click: his name and class to your team (a sample's only to you). Ctrl-click on
 -- one opening a flag: that.
@@ -210,7 +213,6 @@ local function Row(i)
     r.mark:SetPoint("LEFT", r, "RIGHT", 3, 0)
     r.trinket, r.racial = Icon(r), Icon(r)
     r.trinket:SetPoint("RIGHT", r, "LEFT", -3, 0)
-    r.racial:SetPoint("RIGHT", r.trinket, "LEFT", -2, 0)
     r.cast = CreateFrame("StatusBar", nil, r)
     r.cast:SetStatusBarTexture(A.GLOSS)
     r.cast:SetPoint("RIGHT", r.racial, "LEFT", -3, 0)
@@ -343,7 +345,7 @@ local function DrawDuel(r, e, hold)
     end
     -- His cooldowns, newest by the trinket, while no cast covers the lane.
     local n = 0
-    if e.cds and not e.dead and not r.cast:IsShown() then
+    if A.here.cooldowns and e.cds and not e.dead and not r.cast:IsShown() then
         n = math.min(#e.cds, math.max(1, math.floor(A.here.width * 0.75 / (A.here.height + 2))))
     end
     for i = 1, math.max(n, #r.lane) do
@@ -362,7 +364,7 @@ local function DrawDuel(r, e, hold)
         end
         b:SetShown(i <= n)
     end
-    r.power:SetShown((e.guid or e.sample) and true or false)
+    r.power:SetShown(A.here.power and (e.guid or e.sample) and true or false)
     if r.power:IsShown() then Power(r, e) end
 end
 
@@ -398,16 +400,16 @@ function V.Row(e)
     e.short = e.short or A.StripRealm(e.name)
     r.name:SetText(s.realm and e.name or e.short)
     Status(r, e, hidden)
-    r.count:SetText(e.count and e.count > 0 and NUM[e.count] or "")
+    r.count:SetText(s.targets and e.count and e.count > 0 and NUM[e.count] or "")
     r.yards:SetText(Yards(e))
-    r.stripe:SetShown(e.inRange and true or false)
+    r.stripe:SetShown(s.range and e.inRange and true or false)
     if e.mark then SetRaidTargetIconTexture(r.mark, e.mark); r.mark:Show() else r.mark:Hide() end
     Edge(r, e)
     -- The trinket of his side, which his race tells (teams of both factions
     -- meet in battlegrounds, servers/octowow.md); the other faction until known.
     local side = e.race and (HORDE[e.race] and "Horde" or "Alliance") or A.OTHER[UnitFactionGroup("player")]
     if r.side ~= side then r.side = side; r.trinket.tex:SetTexture(TRINKET_ICON[side]) end
-    r.trinket:Show()
+    r.trinket:SetShown(s.trinket or false)
     Used(r, r.trinket, "trinketAt", e.trinketAt, 180)
     local racial = e.racial or (e.race and RACE[e.race])
     if racial and s.racials[RACIAL_KEY[racial]] == false then racial = nil end
@@ -415,7 +417,7 @@ function V.Row(e)
     if racial and r.racialSpell ~= racial then r.racialSpell = racial; r.racial.tex:SetTexture(SpellIcon(racial)) end
     -- A racial switched off has no sweep either.
     Used(r, r.racial, "racialAt", racial and e.racialAt or nil, racial and T.RACIAL[racial])
-    if e.castTo and e.castTo > GetTime() and e.visible and not e.dead then
+    if s.casts and e.castTo and e.castTo > GetTime() and e.visible and not e.dead then
         r.cast.span:SetTimeSpan(e.castFrom, e.castTo)
         r.cast:SetTimerDuration(r.cast.span, Enum.StatusBarInterpolation.Immediate,
             e.channel and Enum.StatusBarTimerDirection.RemainingTime or Enum.StatusBarTimerDirection.ElapsedTime)
@@ -485,10 +487,10 @@ end
 -- "Enemies 4/5", how many are near, and how many target you; written when a number changes.
 local titled
 function V.Title()
-    local dead, near, onMe, me, total = 0, 0, 0, UnitGUID("player"), Total()
+    local dead, near, onMe, me, total, range = 0, 0, 0, UnitGUID("player"), Total(), A.here.range
     for _, e in ipairs(Shown()) do
         if e.dead then dead = dead + 1 elseif e.aim and (e.sample or e.aim == me) then onMe = onMe + 1 end
-        if e.inRange then near = near + 1 end
+        if range and e.inRange then near = near + 1 end
     end
     local now = ((total * 100 + dead) * 100 + near) * 100 + onMe
     if now == titled then return end

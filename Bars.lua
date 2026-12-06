@@ -134,16 +134,17 @@ Draw = function(g)
     end
     if g.sized ~= #g.rows then g.sized = #g.rows; Size(g) end
     g:SetHeight(math.max(1, math.min(#list, g.max)) * (A.here.barHeight + 2))
-    g:SetShown(#list > 0)
+    g:SetShown(#list > 0 and not (g.switch and A.here[g.switch] == false))
 end
 
--- A group of rows: a named frame the player can drag.
-function Bars.Group(name, max, x, y, color)
+-- A group of rows: a named frame the player can drag. switch: the place's setting that
+-- shows it (each kind of battleground timer has one).
+function Bars.Group(name, max, x, y, color, switch)
     local g = CreateFrame("Frame", name, UIParent)
     g:SetWidth(A.here.barWidth)
     g:SetHeight(1)
     A.Movable(g, "TOP", x, y)
-    g.rows, g.items, g.list, g.samples, g.max = {}, {}, {}, {}, max
+    g.rows, g.items, g.list, g.samples, g.max, g.switch = {}, {}, {}, {}, max, switch
     g.color = color or { 0.9, 0.6, 0.2 }
     g.onWake = function() Wake(g) end
     g:Hide()

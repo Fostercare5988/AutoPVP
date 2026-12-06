@@ -40,12 +40,22 @@ place up once, and it is there when you enter.
 
 ## Settings
 
-`/autopvp` (or `/abg`, `/aa`) opens the page of the place you are in, also under AddOn Options.
-*Preview frames* on a page shows that place's frames, from anywhere, so you can drag them where you
-want them there.
+`/autopvp` (or `/abg`, `/aa`) opens the settings, also under AddOn Options: the page of the place
+you are in, or else the first page.
 
-The **minimap button** queues, leaves queues and switches the frames and sounds of where you are.
-Right-click it for the settings.
+- **AutoPVP**: what you queue for (each battleground with its teams, the arena with its type), Queue
+  at login and Queue now, the pop alert and the minimap button.
+- **A page for each place** (Warsong Gulch, Arathi Basin, Alterac Valley, Arenas, Open World): what
+  happens when a match ends, and every frame and warning there, each with its own switch. *Rows
+  show* picks what an enemy's row shows, *Racial cooldowns* which races' cooldowns, *Timers* which
+  countdowns.
+- **Sizes**, under each match's page: the enemy frame and the timer bars.
+
+*Preview frames* shows that place's frames, from anywhere, so you can drag them where you want them
+there.
+
+The **minimap button** queues, leaves queues and switches the enemy frame, the stealth card and the
+sounds of where you are. Right-click it for the settings.
 
 | Command | |
 | --- | --- |

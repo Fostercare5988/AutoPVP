@@ -44,6 +44,7 @@ local function Menu(_, root)
             function() Settings.SetValue("AutoPVP_" .. place .. "_" .. key, not set[key]) end)
     end
     if place == "world" then Tick("spy", "Spy list") else Tick("show", "Enemy frame") end
+    Tick("stealth", "Stealth card")
     Tick("sounds", "Warning sounds")
     root:CreateCheckbox("Preview frames", function() return A.previewing ~= nil end,
         function() A.Preview(not A.previewing and place or nil) end)

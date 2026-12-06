@@ -1,6 +1,6 @@
--- AutoPVP flag watch, Arathi Basin only: an enemy in sight starting an Opening
--- cast, or one who comes out of stealth at a flag his side does not hold and
--- stands there. Flag spots are learned from the assault and defend lines.
+-- AutoPVP flag watch, Arathi Basin only, while its switch is on: an enemy in sight
+-- starting an Opening cast, or one who comes out of stealth at a flag his side does
+-- not hold and stands there. Flag spots are learned from the assault and defend lines.
 -- Positions: ### UnitPosition(unit), the C_PlayerInfo form: positionX (north)
 -- first. The spots are saved as x, y in that order. Before ClassicAPI 1.24.1 it
 -- gave y first (its commit 0e70023 swapped the values, not only the labels), and
@@ -32,6 +32,7 @@ local function Nearest(spots, x, y, within)
 end
 
 local function Warn(e, node)
+    if not A.zone.set.flagWatch then return end -- switched off while he stood there
     e.opening = node
     A.Rows.Row(e)
     local key = e.name .. node
@@ -49,7 +50,7 @@ end
 
 -- A visible Opening cast: the nearest learned spot within 10 yards names the base.
 function FW.Opening(e)
-    local spots = Spots()
+    local spots = A.zone.set.flagWatch and Spots()
     if not spots then return end
     local x, y = Pos(e.guid)
     Warn(e, x and Nearest(spots, x, y, 10) or "a flag")
@@ -76,7 +77,7 @@ local function Check()
     end
 end
 function FW.Appeared(e)
-    local spots = Spots()
+    local spots = A.zone.set.flagWatch and Spots()
     if not spots then return end
     local x, y = Pos(e.guid)
     local node = x and Nearest(spots, x, y, 10)
@@ -117,7 +118,7 @@ A.OnZone(function()
 end)
 -- The sample stands until the preview ends, to be dragged.
 A.OnPlace(function()
-    local on = A.previewing == "ab"
+    local on = A.previewing == "ab" and A.here.flagWatch
     if on then
         card:Warn("Flag: Stables", "Thandril is opening the Stables", A.NodeIcon("Stables", "Horde"), nil, nil, nil, true)
     elseif card.sample then

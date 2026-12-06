@@ -59,7 +59,7 @@ local function Draw()
         r:SetShown(p and true or false)
     end
     list:SetHeight(math.max(1, #order * 18))
-    list:SetShown(#order > 0)
+    list:SetShown(#order > 0 and A.here.pets or false)
     for _, event in ipairs(EVENTS) do
         if #guids > 0 then watch:RegisterGUIDEvent(event, unpack(guids)) else watch:UnregisterGUIDEvent(event) end
     end
@@ -101,6 +101,8 @@ function P.Resolve()
     end
     if found then Draw() end
 end
+-- Its switch on the Arenas page.
+A.OnPlace(function() list:SetShown(#order > 0 and A.here.pets or false) end)
 function P.Reset()
     if not next(pets) and not next(pending) then return end
     table.wipe(pets)

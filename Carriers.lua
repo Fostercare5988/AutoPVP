@@ -83,12 +83,13 @@ local function Draw(side)
         c.pct:SetText(A.PCT[70])
         c.stacks:SetText("3x")
         c.yards:SetText(A.YardText(side == "Horde" and 24 or 171))
-        return c:SetShown(A.place == "wsg")
+        return c:SetShown(A.here.carriers or false)
     end
     if not k then
         A.Bind(c, nil)
         return c:Hide()
     end
+    if not A.here.carriers then return c:Hide() end
     local guid = k.guid
     c.name:SetText(A.StripRealm(k.name))
     Health(c, guid)
@@ -129,7 +130,7 @@ local function Follow()
     for _, e in ipairs(EVENTS) do
         if #list > 0 then frame:RegisterGUIDEvent(e, unpack(list)) else frame:UnregisterGUIDEvent(e) end
     end
-    A.WatchDistance("carriers", seen and Look or nil)
+    A.WatchDistance("carriers", seen and A.zone.set.carriers and Look or nil)
 end
 local Clear
 frame:SetScript("OnEvent", function(_, event, guid, info)
@@ -236,7 +237,7 @@ function C.TargetEnemy()
     if not (k and A.Select(k.name, k.guid)) then A.Print("No enemy flag carrier is known.") end
 end
 
-A.OnPlace(function() Draw("Alliance"); Draw("Horde") end)
+A.OnPlace(function() Follow(); Draw("Alliance"); Draw("Horde") end)
 A.OnZone(function()
     if carrier.Alliance or carrier.Horde then
         carrier.Alliance, carrier.Horde = nil, nil

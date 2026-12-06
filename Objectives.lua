@@ -26,11 +26,11 @@ function A.NodeIcon(node, faction)
     return kind and NODES .. kind .. "_" .. (faction or "Neutral")
 end
 
-local start = Bars.Group("AutoPVP_Start", 1, 0, -60)
-local wave = Bars.Group("AutoPVP_Wave", 1, 0, -100, { 0.85, 0.85, 0.5 })
-local abBars = Bars.Group("AutoPVP_Bases", 5, 220, -100)
-local avBars = Bars.Group("AutoPVP_Alterac", 10, 220, -150)
-local wsgBars = Bars.Group("AutoPVP_Flags", 2, -110, -150)
+local start = Bars.Group("AutoPVP_Start", 1, 0, -60, nil, "start")
+local wave = Bars.Group("AutoPVP_Wave", 1, 0, -100, { 0.85, 0.85, 0.5 }, "healer")
+local abBars = Bars.Group("AutoPVP_Bases", 5, 220, -100, nil, "objectives")
+local avBars = Bars.Group("AutoPVP_Alterac", 10, 220, -150, nil, "objectives")
+local wsgBars = Bars.Group("AutoPVP_Flags", 2, -110, -150, nil, "objectives")
 O.abBars = abBars
 A.owner = {} -- base -> the side that holds or assaults it (the flag watch)
 
@@ -254,8 +254,8 @@ local caps, res, bases = {}, {}, {}
 local function ByTime(a, b) return a.finish < b.finish end
 local function Estimate()
     O.pending = nil
+    if not A.here.estimate then return est:Hide() end -- Arathi Basin's, with its switch on
     if A.previewing then
-        if A.place ~= "ab" then return est:Hide() end
         return Card("Win", false, 225, 2000, 1730, "Hold 3 bases")
     end
     -- A wake asked for just before a loading screen can come after it.
