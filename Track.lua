@@ -155,8 +155,12 @@ local function Health(e, quick)
 end
 
 -- Stealth ----------------------------------------------------------------------
-local function Stealth(e, label, id, seconds, spell)
+-- hid: he hid just now (a cast, an aura added, a combat event), not a stealth found
+-- on him as he came into view. One who hides in your view leaves it a moment later
+-- unless you see through it: the card waits that moment (Stealth.lua).
+local function Stealth(e, label, id, seconds, spell, hid)
     if e.stealth ~= label then A.Log("stealth", e.name .. " " .. label .. " " .. tostring(spell) .. (e.visible and ", in view" or "")) end
+    if hid and e.visible and not e.stealth then e.hidAt = GetTime() end
     e.stealth, e.stealthID, e.stealthSpell, e.stealthSeen = label, id, spell or e.stealthSpell, GetTime()
     if e.stealthTimer then e.stealthTimer:Cancel(); e.stealthTimer = nil end
     if seconds then
@@ -172,7 +176,7 @@ function T.Hid(guid, spell)
     if not label then return end
     -- Already so: the cast, the aura and the event are one stealth.
     if e.stealth == label and e.stealthSeen and GetTime() - e.stealthSeen < 2 then return end
-    Stealth(e, label, e.stealthID, Timed(spell, label), spell)
+    Stealth(e, label, e.stealthID, Timed(spell, label), spell, true)
 end
 -- A hidden enemy who acts on one of you: he is there now.
 function T.Spotted(e, unit)
@@ -202,10 +206,11 @@ local function Aura(e, a, seen)
         A.Carriers.Aura(e.name, e.guid, a.spellId, a.auraInstanceID)
     end
 end
--- Coming into view: the auras read once; what holds him only in an arena.
+-- Coming into view: the auras read once; what holds him only in an arena. hid: a
+-- full update while he is in view, so a stealth found is one he took just now.
 local slots, buf = {}, {} -- buf: one aura table, filled at each read
 local FILTERS = { "HELPFUL", "HARMFUL" }
-local function AllAuras(e)
+local function AllAuras(e, hid)
     local found, instance
     if mode == 3 then A.Spells.Clear(e) end
     for i = 1, mode == 3 and 2 or 1 do
@@ -220,7 +225,7 @@ local function AllAuras(e)
     end
     if found then
         local label = Hides(found)
-        Stealth(e, label, instance, Timed(found, label), found)
+        Stealth(e, label, instance, Timed(found, label), found, hid)
     elseif e.stealth then
         -- In view with no hiding aura listed: the log tells whether the game lists
         -- a seen stealther's aura at all.
@@ -230,13 +235,13 @@ local function AllAuras(e)
 end
 local function Auras(e, info)
     -- A full update holds no lists: read every aura again (### UNIT_AURA_DELTA event).
-    if info.isFullUpdate then return AllAuras(e) end
+    if info.isFullUpdate then return AllAuras(e, true) end
     local added, removed = info.addedAuraInstanceIDs, info.removedAuraInstanceIDs
     for i = 1, added and #added or 0 do
         local a = C_UnitAuras.GetAuraDataByAuraInstanceID(e.guid, added[i], buf)
         if a then
             local label = Hides(a.spellId)
-            if label then Stealth(e, label, added[i], Timed(a.spellId, label), a.spellId) end
+            if label then Stealth(e, label, added[i], Timed(a.spellId, label), a.spellId, true) end
             if TRINKET[a.spellId] then Trinket(e) end
             Aura(e, a)
         end
@@ -279,10 +284,14 @@ local HANDLE = {
         e.visible = visible and true or nil
         if visible then
             e.hiddenAt, e.lastYards = nil, nil
-            Health(e)
+            -- His auras before anything is drawn: a stealth he left out of view
+            -- popped the card and its sound for a moment (the player, 2026-12-06).
             AllAuras(e)
+            Health(e)
             if mode == 3 then Aim(e) end
         else
+            -- In the arena log, the time from his hide to here: what the card waits.
+            if e.stealth then A.Log("stealth", e.name .. " out of view") end
             e.castTo, e.yards, e.aim, e.inRange = nil, nil, nil, nil
             Spot(e, e.guid)
             if not e.dead and (e.stealth or mode == 3) then e.hiddenAt = GetTime() end
@@ -299,7 +308,7 @@ local HANDLE = {
     UNIT_SPELLCAST_CHANNEL_STOP = StopCast,
     UNIT_SPELLCAST_SUCCEEDED = function(e, _, spell)
         local label = Hides(spell)
-        if label then Stealth(e, label, e.stealthID, Timed(spell, label), spell) end
+        if label then Stealth(e, label, e.stealthID, Timed(spell, label), spell, true) end
         if TRINKET[spell] then
             Trinket(e)
         elseif T.RACIAL[spell] then
@@ -346,8 +355,8 @@ function T.Learn(e, guid)
     e.guid, byGUID[guid] = guid, e
     e.visible = UnitIsVisible(guid) and true or nil
     if e.visible then
-        Health(e)
         AllAuras(e)
+        Health(e)
         if mode == 3 then Aim(e) end
     end
     e.mark = GetRaidTargetIndex(guid)

@@ -17,7 +17,17 @@ local card = A.Card("AutoPVP_StealthCard", -180)
 local ICON = { STEALTH = "Ability_Stealth", VANISH = "Ability_Vanish", PROWL = "Ability_Ambush",
     MELD = "Ability_Ambush", ["INVIS POT"] = "INV_Potion_25", CLOAK = "INV_Misc_Cape_18", INVIS = "INV_Potion_25" }
 local seen, onCard = {}, nil
-local function Sound() if A.zone.set.sounds then PlaySound("RaidWarning") end end
+-- e: a hider seen. Outside arenas one rings once a minute, so a hider at the edge of
+-- your sight does not ring at each step in and out of it (old AutoBG's rule).
+local function Sound(e)
+    if not A.zone.set.sounds then return end
+    if e and not A.zone.arena then
+        local now = GetTime()
+        if e.rangAt and now - e.rangAt < 60 then return end
+        e.rangAt = now
+    end
+    PlaySound("RaidWarning")
+end
 local function Line(e)
     return A.Colored(e.name, e.class) .. " is stealthed " .. (e.yards and e.yards .. " yd away" or "nearby")
 end
@@ -49,9 +59,21 @@ A.OnPlace(function() if onCard or not card.timer then Hold(onCard or seen[#seen]
 function C.Sap()
     if onCard then C_Spell.CastAtUnit("Sap", onCard.guid) end
 end
+-- One who hides in your view leaves it a moment later unless you see through his
+-- stealth (Track.lua's hidAt): the card waits that moment, or every hider in sight
+-- flashed it with its sound (the player, 2026-12-06: "In AV I get the Stealth Card
+-- popup+sound very often and I am NOT seeing anybody"). UNVERIFIED: that the server
+-- takes him out of view within half a second; the arena log has each "out of view".
+local WAIT = 0.5
 -- Called on every change of an enemy's stealth, view or death (Track.lua's Draw).
 function C.Detect(e)
     local on = e.stealth and e.visible and not e.dead and true or nil
+    local wait = on and e.hidAt and e.hidAt + WAIT - GetTime()
+    if wait and wait > 0 then
+        e.recheck = e.recheck or function() e.waiting = nil; C.Detect(e) end
+        if not e.waiting then e.waiting = C_Timer.NewTimer(wait, e.recheck) end
+        on = nil
+    end
     if on == e.detected then
         if on and onCard == e and e.onCardAs ~= e.stealth then Hold(e) end -- Stealth became Vanish
         return
@@ -63,7 +85,7 @@ function C.Detect(e)
         local yards = A.Yards(e.guid, true)
         e.yards = yards and math.floor(yards + 0.5)
         Hold(e)
-        Sound()
+        Sound(e)
     else
         for i = #seen, 1, -1 do
             if seen[i] == e then
