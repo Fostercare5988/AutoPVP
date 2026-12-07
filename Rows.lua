@@ -484,9 +484,11 @@ local function Total()
     if A.place == "world" then return 0 end
     return math.max(#Shown(), A.place == "arena" and not A.previewing and A.Arena.Size() or 0)
 end
--- "Enemies 4/5", how many are near, and how many target you; written when a number changes.
+-- "Enemies 4/5", how many are near, and how many target you; written when a number
+-- changes, and only on the frame on screen.
 local titled
 function V.Title()
+    if not main:IsShown() then return end
     local dead, near, onMe, me, total, range = 0, 0, 0, UnitGUID("player"), Total(), A.here.range
     for _, e in ipairs(Shown()) do
         if e.dead then dead = dead + 1 elseif e.aim and (e.sample or e.aim == me) then onMe = onMe + 1 end
@@ -504,9 +506,12 @@ local function ByClass(a, b)
     return a.name < b.name
 end
 local dirty
+-- With the place's switch off no row is drawn: each row lets go of its enemy, so
+-- what changes on him draws nothing (40 rows in Alterac Valley took 8 to 12 ms a
+-- redraw, /lag 2026-12-06, with the frame off).
 local function Draw()
     if dirty then dirty:Cancel(); dirty = nil end
-    local rows, total = Shown(), Total()
+    local rows, total = Shown(), A.here.show and Total() or 0
     if total > 0 and A.place ~= "arena" then table.sort(rows, ByClass) end
     for i = 1, math.max(total, #main.rows) do
         local e, r = rows[i], main.rows[i] or Row(i)
@@ -527,6 +532,11 @@ local function Draw()
 end
 function V.Dirty()
     if not dirty then dirty = C_Timer.NewTimer(0, Draw) end
+end
+-- Whether the rows show what the distance look finds (Track.lua): yards, or who is near.
+function V.Looks()
+    local s = A.zone.set
+    return s.show and (s.yards or s.range) and true or false
 end
 -- An enemy came into view or left it.
 function V.Seen(e)

@@ -92,6 +92,8 @@ function S.Yards(e)
     if r then r.yards:SetText(e.visible and A.YardText(e.yards, e.blocked) or "") end
 end
 function S.Title() end
+-- The list shows the yards of whoever is in view, while it works.
+function S.Looks() return active end
 
 local SAMPLES = { { "Leuka", "PALADIN", 60 }, { "Zoe", "ROGUE", 58 }, { "Caelwynn-NZ", "MAGE", 60 } }
 for i, s in ipairs(SAMPLES) do

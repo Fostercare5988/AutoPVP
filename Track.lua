@@ -113,7 +113,6 @@ local function Range()
         if n ~= e.yards or blocked ~= e.blocked then
             e.yards, e.blocked = n, blocked
             if e.visible then view.Yards(e) end
-            if e.detected then A.Stealth.Yards(e) end
         end
         local near = mode == 2 and n and n <= 80 or nil
         if near ~= e.inRange then e.inRange, moved = near, true; view.Row(e) end
@@ -121,12 +120,15 @@ local function Range()
     if moved then view.Title() end
     if aged then InView() end
 end
--- The look runs only while somebody is in view or a hidden one's spot is fresh.
+-- The look runs only while somebody is in view or a hidden one's spot is fresh, and
+-- the frame or the list shows what it finds: a switch turned off stops its work.
 InView = function()
     local now = GetTime()
-    for _, e in ipairs(list) do
-        if e.visible or e.lastX and e.hiddenAt and now - e.hiddenAt < LAST_FOR then
-            return A.WatchDistance("enemies", Range)
+    if view.Looks() then
+        for _, e in ipairs(list) do
+            if e.visible or e.lastX and e.hiddenAt and now - e.hiddenAt < LAST_FOR then
+                return A.WatchDistance("enemies", Range)
+            end
         end
     end
     A.WatchDistance("enemies", nil)
@@ -457,3 +459,5 @@ A.OnZone(function(fresh)
     end
     Follow()
 end)
+-- A switch of the frame or the list changed.
+A.OnPlace(function() if view then InView() end end)

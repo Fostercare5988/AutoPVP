@@ -28,18 +28,30 @@ local function Sound(e)
     end
     PlaySound("RaidWarning")
 end
+-- His yards on the card, written when the whole yard changes: the card's own look while
+-- it stands (gap 1, Core.lua), so it needs no enemy frame.
+local yards
 local function Line(e)
-    return A.Colored(e.name, e.class) .. " is stealthed " .. (e.yards and e.yards .. " yd away" or "nearby")
+    return A.Colored(e.name, e.class) .. " is stealthed " .. (yards and yards .. " yd away" or "nearby")
+end
+local function Measure()
+    local d = A.Yards(onCard.guid, true)
+    return d and math.floor(d + 0.5)
+end
+local function Look()
+    local n = Measure()
+    if n ~= yards then yards = n; card.line:SetText(Line(onCard)) end
 end
 local function Hold(e)
     if not A.zone.set.stealth then e = nil end -- the place's switch
     onCard = e
+    A.WatchDistance("stealth", e and Look or nil)
     if not e then
         -- The sample stands until the preview ends, to be dragged.
         if not (A.previewing and A.here.stealth) then return card:Hide() end
         return card:Warn("|cffff4040STEALTH|r", "Thandril is stealthed 14 yd away", "Interface\\Icons\\Ability_Stealth", nil, nil, nil, true)
     end
-    e.onCardAs = e.stealth
+    e.onCardAs, yards = e.stealth, Measure()
     local icon = e.stealthSpell and select(3, GetSpellInfo(e.stealthSpell))
     card:Warn("|cffff4040" .. e.stealth .. "|r", Line(e), icon or "Interface\\Icons\\" .. (ICON[e.stealth] or "Ability_Stealth"),
         e.name, e.guid, A.StripRealm(e.name) .. " is stealthed near me", true)
@@ -82,8 +94,6 @@ function C.Detect(e)
     e.detected = on
     if on then
         seen[#seen + 1] = e
-        local yards = A.Yards(e.guid, true)
-        e.yards = yards and math.floor(yards + 0.5)
         Hold(e)
         if onCard then -- not with its switch off
             A.Log("card", e.name .. " " .. e.stealth)
@@ -97,10 +107,6 @@ function C.Detect(e)
         end
         if onCard == e then Hold(seen[#seen]) end
     end
-end
--- His yards on the card, written when the whole yard changes (the distance look).
-function C.Yards(e)
-    if onCard == e then card.line:SetText(Line(e)) end
 end
 -- An enemy who leaves the list leaves the card.
 function C.Undetect(e)
@@ -118,6 +124,7 @@ function C.Ambush(e, spell, target)
     local name, _, icon = GetSpellInfo(spell)
     name = name or "Ambush"
     onCard = nil
+    A.WatchDistance("stealth", nil)
     card:Warn("|cffff4040" .. name .. "|r", A.Colored(e.name, e.class) .. " on " .. A.StripRealm(target),
         icon, e.name, e.guid, A.StripRealm(e.name) .. ": " .. name .. " on " .. A.StripRealm(target))
     Sound()
