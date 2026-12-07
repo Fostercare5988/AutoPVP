@@ -1,3 +1,8 @@
+**New in 1.1.1**
+
+- Less work in big battlegrounds: with the enemy frame, its target count or its cast bars switched off, AutoPVP no longer keeps counting targets or following casts for them.
+- Warsong Gulch: a flag picked up by a player whose name holds the word "dropped" no longer starts a return countdown.
+
 **New in 1.1.0**
 
 - Enemy healers get a green **+** before their name (anyone seen healing his team). A tick in *Rows show* turns it off.
