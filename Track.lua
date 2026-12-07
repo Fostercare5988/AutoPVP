@@ -438,6 +438,32 @@ function T.Marks()
     end
 end
 
+-- Healers: one seen healing two players of his team with a spell that costs mana
+-- (NamPower SPELL_HEAL_BY_OTHER; GetSpellRecField "powerType", "manaCost"), so a
+-- bandage, a Health Funnel or a Mend Pet marks nobody: a role from what he does, as
+-- BattleGroundEnemies shows one. Listened to in a match with the rows' switch on.
+local MANA, healing = {}, CreateFrame("Frame")
+local function Mana(spell)
+    if MANA[spell] == nil then
+        MANA[spell] = GetSpellRecField(spell, "powerType") == 0 and ((GetSpellRecField(spell, "manaCost") or 0) > 0
+            or (GetSpellRecField(spell, "manaCostPercentage") or 0) > 0)
+    end
+    return MANA[spell]
+end
+healing:SetScript("OnEvent", function(_, _, target, caster, spell)
+    local e = byGUID[caster]
+    if not e or e.healer or target == caster or not Mana(spell) or not UnitIsPlayer(target) then return end
+    e.heals = (e.heals or 0) + 1
+    if e.heals >= 2 then
+        e.healer = true
+        view.Row(e)
+    end
+end)
+local function Healers()
+    if mode > 1 and A.zone.set.show and A.zone.set.healers then healing:RegisterEvent("SPELL_HEAL_BY_OTHER")
+    else healing:UnregisterEvent("SPELL_HEAL_BY_OTHER") end
+end
+
 -- A match begins and ends at a loading screen, with an empty list. Outside matches a
 -- loading screen fires no UNIT_VISIBILITY_CHANGED (### UNIT_VISIBILITY_CHANGED event):
 -- who is still in view is read again, or the ones seen before a portal would stay
@@ -458,6 +484,10 @@ A.OnZone(function(fresh)
         end
     end
     Follow()
+    Healers()
 end)
 -- A switch of the frame or the list changed.
-A.OnPlace(function() if view then InView() end end)
+A.OnPlace(function()
+    if view then InView() end
+    Healers()
+end)

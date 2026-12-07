@@ -27,7 +27,7 @@ local function Place(key, name, own)
     own.barWidth, own.barHeight, own.stealth, own.sounds, own.sapClick = 200, 22, true, true, false
     if own.width then -- a match: queued for, with an enemy frame
         own.queue, own.leave, own.rejoin, own.show = false, true, false, true
-        own.yards, own.casts, own.trinket, own.targets = true, true, true, true
+        own.yards, own.casts, own.trinket, own.targets, own.healers = true, true, true, true, true
     end
     if own.release then -- a battleground: who is in range, and its timers
         own.range, own.start, own.healer, own.objectives = true, true, true, true

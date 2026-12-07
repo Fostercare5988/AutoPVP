@@ -54,6 +54,7 @@ end
 -- has those its defaults have.
 local PARTS = { { "realm", "Realm names" }, { "yards", "Distance" }, { "casts", "Cast bars" },
     { "trinket", "PvP trinket" }, { "targets", "Target count", "How many of your group target him." },
+    { "healers", "Healers", "A green + before one seen healing others of his team." },
     { "range", "In range", "A green edge on an enemy within 80 yards, and their count in the title." },
     { "power", "Power bar" }, { "cooldowns", "Cooldowns", "His big cooldowns, where his cast bar shows." } }
 local OBJECTIVES = { wsg = { "objectives", "Flag return" }, ab = { "objectives", "Bases" },

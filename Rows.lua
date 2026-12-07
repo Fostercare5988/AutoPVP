@@ -27,7 +27,7 @@ local function SpellIcon(id)
     return ICON[id]
 end
 -- Built once: a redraw on every health change makes no strings or tables.
-local PCT, NUM, UNSEEN, LAST = A.PCT, {}, {}, {}
+local PCT, NUM, UNSEEN, LAST, HEALS = A.PCT, {}, {}, {}, {}
 for i = 0, 100 do NUM[i] = tostring(i) end
 local function Percent(e) return e.hp and math.floor(e.hp * 100 + 0.5) end
 
@@ -398,7 +398,13 @@ function V.Row(e)
         r.name:SetPoint("LEFT", r, "LEFT", lead, 0)
     end
     e.short = e.short or A.StripRealm(e.name)
-    r.name:SetText(s.realm and e.name or e.short)
+    local name = s.realm and e.name or e.short
+    -- A healer's name after a green + (Track.lua).
+    if e.healer and s.healers then
+        HEALS[name] = HEALS[name] or "|cff59ff72+|r" .. name
+        name = HEALS[name]
+    end
+    r.name:SetText(name)
     Status(r, e, hidden)
     r.count:SetText(s.targets and e.count and e.count > 0 and NUM[e.count] or "")
     r.yards:SetText(Yards(e))
@@ -464,6 +470,7 @@ local function Sample()
         local s = SAMPLES[(i - 1) % #SAMPLES + 1]
         samples[i] = { sample = true, name = i > #SAMPLES and s[1] .. i or s[1], class = s[2], stealth = s[3], race = s[4],
             stealthSpell = s[3] and 1787, hp = 1 - (i % 4) * 0.2, dead = i == 4 or nil, count = i == 2 and 3 or nil,
+            healer = s[2] == "PRIEST" or nil,
             visible = true, yards = 14 + i * 13, inRange = sampled ~= "arena" and i < 6 or nil }
     end
     if sampled ~= "arena" then return end
