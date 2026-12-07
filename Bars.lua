@@ -105,8 +105,10 @@ Draw = function(g)
         g.wake = C_Timer.NewTimer(math.max(0, first.finish - GetTime()), g.onWake)
     end
     if A.previewing then list = Samples(g) end
+    -- With the place's switch off the rows are not drawn; the times are kept.
+    local off = g.switch and A.here[g.switch] == false
     for i = 1, math.max(#list, #g.rows) do
-        local item = list[i]
+        local item = not off and list[i] or nil
         local r = g.rows[i] or (item and i <= g.max and Row(g, i))
         if r and item and i <= g.max then
             r.item = item
@@ -134,7 +136,7 @@ Draw = function(g)
     end
     if g.sized ~= #g.rows then g.sized = #g.rows; Size(g) end
     g:SetHeight(math.max(1, math.min(#list, g.max)) * (A.here.barHeight + 2))
-    g:SetShown(#list > 0 and not (g.switch and A.here[g.switch] == false))
+    g:SetShown(#list > 0 and not off)
 end
 
 -- A group of rows: a named frame the player can drag. switch: the place's setting that

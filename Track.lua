@@ -338,8 +338,9 @@ local function Follow()
     for _, e in ipairs(list) do
         if e.guid then guids[#guids + 1] = e.guid end
     end
+    local power = A.zone.set.show and A.zone.set.power -- the power bar's switch stops its event too
     for event in pairs(HANDLE) do
-        if #guids > 0 and mode >= (NEEDS[event] or 2) then
+        if #guids > 0 and mode >= (NEEDS[event] or 2) and (event ~= "UNIT_POWER_UPDATE" or power) then
             watch:RegisterGUIDEvent(event, unpack(guids))
         else
             watch:UnregisterGUIDEvent(event)
@@ -490,4 +491,5 @@ end)
 A.OnPlace(function()
     if view then InView() end
     Healers()
+    FollowSoon()
 end)

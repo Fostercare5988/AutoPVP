@@ -264,6 +264,7 @@ local function Expire(e)
     Draw(e)
 end
 function S.Cast(e, spell)
+    if not (A.zone.set.show and A.zone.set.cooldowns) then return end -- the lane's switch
     local secs = CooldownOf(spell)
     if secs == 0 then return end
     e.cds = e.cds or {}

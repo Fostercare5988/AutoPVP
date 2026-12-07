@@ -41,10 +41,13 @@ local function Row(i)
     return r
 end
 -- The list when a pet comes or goes.
+-- With its switch off no pet is followed: the list stays empty.
 local function Draw()
     for i = #order, 1, -1 do order[i], guids[i] = nil, nil end
     table.wipe(rowOf)
-    for _, p in pairs(pets) do order[#order + 1] = p; guids[#guids + 1] = p.guid end
+    if A.here.pets then
+        for _, p in pairs(pets) do order[#order + 1] = p; guids[#guids + 1] = p.guid end
+    end
     for i = 1, math.max(#order, #rows) do
         local p, r = order[i], rows[i] or Row(i)
         local guid = p and p.guid or nil
@@ -102,7 +105,7 @@ function P.Resolve()
     if found then Draw() end
 end
 -- Its switch on the Arenas page.
-A.OnPlace(function() list:SetShown(#order > 0 and A.here.pets or false) end)
+A.OnPlace(Draw)
 function P.Reset()
     if not next(pets) and not next(pending) then return end
     table.wipe(pets)
