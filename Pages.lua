@@ -234,8 +234,8 @@ SlashCmdList.AUTOPVP = function(msg)
         A.Queue.QueueAll(only)
     elseif word == "leave" then
         A.Queue.LeaveQueues()
-    elseif word == "efc" then
-        A.Carriers.TargetEnemy()
+    elseif word == "efc" or word == "fc" then
+        A.Carriers.Target(word == "fc")
     elseif word == "sap" then
         A.Stealth.Sap()
     else

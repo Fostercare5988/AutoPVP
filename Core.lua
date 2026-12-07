@@ -13,9 +13,11 @@ A.GLOSS = "Interface\\AddOns\\AutoPVP\\Textures\\Gloss"
 A.MASK = "Interface\\AddOns\\AutoPVP\\Textures\\RoundedMask"
 
 -- What is the same everywhere, and what the play taught: the Arathi ticks and flag
--- spots, the arena match log, the diminishing returns, the last arena team.
+-- spots, the arena match log, the diminishing returns, the last arena team, whether
+-- the map's flags place the carriers.
 A.DEFAULTS = { queueOnLogin = false, popAlert = true, minimap = true, minimapAngle = 290 }
-local LEARNED = { places = true, ticks = true, spots = true, arenaLog = true, dr = true, lastFoes = true }
+local LEARNED = { places = true, ticks = true, spots = true, arenaLog = true, dr = true, lastFoes = true,
+    carrierMap = true }
 
 -- The places: each has its own settings, hidden racials and frame positions (the
 -- player, 2026-12-04: "when we make settings for WSG, those settings should be

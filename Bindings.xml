@@ -9,4 +9,6 @@
     <Binding name="AUTOPVP_FOCUS3">AutoPVP.Bind(3, true)</Binding>
     <Binding name="AUTOPVP_FOCUS4">AutoPVP.Bind(4, true)</Binding>
     <Binding name="AUTOPVP_FOCUS5">AutoPVP.Bind(5, true)</Binding>
+    <Binding name="AUTOPVP_EFC">AutoPVP.Carrier()</Binding>
+    <Binding name="AUTOPVP_FC">AutoPVP.Carrier(true)</Binding>
 </Bindings>
