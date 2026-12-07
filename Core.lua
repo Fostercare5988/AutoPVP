@@ -42,7 +42,7 @@ A.PLACES = {
         estimate = true, flagWatch = true }),
     Place("av", "Alterac Valley", { release = true, realm = false, width = 210, height = 20, text = 11 }),
     Place("arena", "Arenas", { kind = "skirmish", realm = true, width = 200, height = 32, text = 21,
-        power = true, cooldowns = true, pets = true, drink = true }),
+        power = true, cooldowns = true, pets = true, drink = true, defensives = true }),
     Place("world", "Open World", { spy = true, spyRows = 10 }),
 }
 

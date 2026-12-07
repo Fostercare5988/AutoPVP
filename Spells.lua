@@ -1,7 +1,7 @@
--- AutoPVP spells, arenas only: what holds each enemy (crowd control or immunity, on his
--- row), how much shorter the next hold of its kind will be (diminishing returns),
--- and his big cooldowns. Every number is the client's own spell data, which the
--- server's patches set: no spell table to keep up to date.
+-- AutoPVP spells, arenas only: what holds each enemy (crowd control, on his row), how
+-- much shorter the next hold of its kind will be (diminishing returns), his big
+-- defensives and his big cooldowns. Every number is the client's own spell data, which
+-- the server's patches set: no spell table to keep up to date.
 --   ### C_Spell.GetSpellMechanicByID: a spell's mechanic (the ID table there).
 --   NamPower GetSpellRecField: "effectMechanic", "recoveryTime", "categoryRecoveryTime".
 --   ### C_UnitAuras (Caster & timing): an aura's duration and expirationTime on
@@ -14,9 +14,11 @@ A.Spells = S
 -- Mechanics by ID (### C_Spell.GetSpellMechanicByID's table): how strong the hold
 -- is (the strongest shows), and its group: the holds that may share diminishing
 -- returns. Which do is learned in play (below) and shown only once proven: no
--- guessing (the player, 2026-11-30: "I dont want ANY guessing to happen").
+-- guessing (the player, 2026-11-30: "I dont want ANY guessing to happen"). Only a
+-- debuff holds him: his own buffs carry mechanics too (octowow.st/db, 2026-12-07: Ice
+-- Block is "frozen", which is a root here; Divine Shield and Blessing of Protection
+-- "invulnerable"), and they are his defensives (below).
 local HOLD = {
-    [25] = { 6 },                    -- invulnerable: Divine Shield, Ice Block
     [18] = { 5, "banish" }, [1] = { 5, "charm" },
     [17] = { 5, "incap" }, [14] = { 5, "incap" }, [12] = { 5, "stun" },
     [5] = { 5, "fear" }, [22] = { 5, "fear" }, [24] = { 5, "horror" },
@@ -152,9 +154,78 @@ local function End(e, h, now)
 end
 local EMPTY = {}
 
+-- His big defensives, from what each buff does (### C_Spell.GetSpellEffectInfo): immune
+-- to physical damage or to all magic, 20% or less damage taken, or 25% more dodge or
+-- parry, for a minute at most (NamPower GetSpellDuration). Aura codes (vmangos
+-- SpellAuraDefines.h, which NamPower's EVENTS.md links): 39 SCHOOL_IMMUNITY and 40
+-- DAMAGE_IMMUNITY (a school mask: 1 physical, 126 all magic), 87
+-- MOD_DAMAGE_PERCENT_TAKEN, 49 MOD_DODGE_PERCENT, 47 MOD_PARRY_PERCENT. octowow.st/db,
+-- 2026-12-07: Ice Block 11958, Divine Shield 642 and 1020, Divine Protection 498 and
+-- 5573 immune to 1 and 126; Blessing of Protection 1022, 5599, 10278 and the
+-- Invulnerability potion 3169 to 1; Evasion 5277 dodge 50; Deterrence 19263 dodge and
+-- parry 25; Shield Wall 871 damage taken -75. Not there: Barkskin 22812 and Last Stand
+-- 12976 cut no damage, Elune's Grace 2651 is dodge 10, Fear Ward 6346 lasts 10 min.
+-- An immunity shows over a cut, a cut over dodging.
+local guardOf = {}
+local function GuardOf(spell)
+    if guardOf[spell] == nil then
+        local best, ms = false, GetSpellDuration(spell, 1) or 0
+        if ms > 0 and ms <= 60000 then
+            for _, fx in ipairs(C_Spell.GetSpellEffectInfo(spell) or EMPTY) do
+                local n, mask, rank = fx.basePoints + fx.baseDice, fx.miscValue, nil
+                if (fx.auraName == 39 or fx.auraName == 40) and (mask % 2 == 1 or math.floor(mask / 2) % 64 == 63) then
+                    rank = 3
+                elseif fx.auraName == 87 and n <= -20 then
+                    rank = 2
+                elseif (fx.auraName == 49 or fx.auraName == 47) and n >= 25 then
+                    rank = 1
+                end
+                if rank and rank > (best or 0) then best = rank end
+            end
+        end
+        guardOf[spell] = best
+    end
+    return guardOf[spell]
+end
+-- The strongest shows (e.guard); one whose time ran out while he was out of view
+-- goes at its end, as no aura event comes then.
+local function TopGuard(e)
+    local now, best, soonest = GetTime(), nil, nil
+    for id, g in pairs(e.guards) do
+        if g.to and g.to <= now then
+            e.guards[id] = nil
+        else
+            if not best or g.rank > best.rank or g.rank == best.rank and (g.to or 1e9) > (best.to or 1e9) then best = g end
+            if g.to and (not soonest or g.to < soonest) then soonest = g.to end
+        end
+    end
+    e.guard = best
+    if e.guardWake then e.guardWake:Cancel(); e.guardWake = nil end
+    if soonest then
+        e.guardEnd = e.guardEnd or function() e.guardWake = nil; TopGuard(e); Draw(e) end
+        e.guardWake = C_Timer.NewTimer(soonest - now, e.guardEnd)
+    end
+end
+-- A buff on him. One already up when he came into view, its cast unseen (no caster:
+-- ### C_UnitAuras, Caster & timing), shows no time: when it started is not known.
+local function Guard(e, a, seen)
+    local s = A.zone.set
+    if not (s.show and s.defensives) then return end -- the switch stops its work
+    local rank = GuardOf(a.spellId)
+    if not rank then return end
+    local now, full = GetTime(), a.duration and a.duration > 0 and a.duration or nil
+    local to = a.expirationTime and a.expirationTime > 0 and (not seen or a.sourceGUID) and a.expirationTime
+        or not seen and full and now + full or nil
+    e.guards = e.guards or {}
+    e.guards[a.auraInstanceID] = { spell = a.spellId, rank = rank, from = to and full and to - full or now, to = to }
+    TopGuard(e)
+    Draw(e)
+end
+
 -- An aura on him (Track.lua). seen: up when he came into view, so its start
 -- is not known and it counts for no diminishing returns.
 function S.Aura(e, a, seen)
+    if a.isHelpful then return Guard(e, a, seen) end
     local kind = HoldOf(a.spellId)
     if not kind then return end
     local now = GetTime()
@@ -176,8 +247,13 @@ function S.Aura(e, a, seen)
     Top(e)
     Draw(e)
 end
--- An aura gone from him: its hold ends and votes.
+-- An aura gone from him: its hold ends and votes; a defensive just goes.
 function S.Removed(e, id)
+    if e.guards and e.guards[id] then
+        e.guards[id] = nil
+        TopGuard(e)
+        return Draw(e)
+    end
     local h = e.holds and e.holds[id]
     if not h then return end
     e.holds[id] = nil
@@ -198,6 +274,7 @@ function S.Clear(e)
     end
     if e.holds then table.wipe(e.holds) end
     e.hold = nil
+    if e.guards then table.wipe(e.guards); TopGuard(e) end
 end
 function S.Reset(e)
     S.Clear(e)

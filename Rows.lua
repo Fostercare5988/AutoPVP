@@ -77,7 +77,8 @@ local function IconSize(f, h)
     f.cd:GetCountdownFontString():SetFont("Fonts\\ARIALN.TTF", math.max(9, math.floor(h * 0.55)), "OUTLINE")
 end
 -- The arena's extra parts sit on one frame, hidden elsewhere: whom he targets, what
--- holds him (crowd control, immunity) and its time, his power, the diminishing returns
+-- holds him (crowd control) at the left edge and his big defensive after his health
+-- (the player's pick, 2026-12-07), each with its time, his power, the diminishing returns
 -- right of the raid mark's place, and his cooldowns in the cast bar's lane, as many as
 -- fit (the player's choice, 2026-11-30: "Cast-bar lane"); the cast covers them while it runs.
 local function PlaceLane(r, i)
@@ -104,6 +105,9 @@ local function Duel(r)
     r.hold = Icon(d)
     r.hold:SetPoint("LEFT", r, "LEFT", 2, 0)
     r.hold:Hide()
+    r.guard = Icon(d)
+    r.guard:SetPoint("LEFT", r.status, "RIGHT", 6, 0)
+    r.guard:Hide()
     r.power = CreateFrame("StatusBar", nil, d)
     r.power:SetStatusBarTexture(A.GLOSS)
     r.power:SetMinMaxValues(0, 1)
@@ -141,6 +145,7 @@ local function Layout(r, i)
     if not arena then return end
     r.aim:SetFont("Fonts\\ARIALN.TTF", math.max(8, s.text - 2), "OUTLINE")
     IconSize(r.hold, h - 4)
+    IconSize(r.guard, h - 4)
     for j = 1, #r.drs do PlaceDR(r, j) end
     for j = 1, #r.lane do PlaceLane(r, j) end
 end
@@ -321,6 +326,13 @@ local function DrawDuel(r, e, hold)
     end
     r.holdOf, r.holdTo = hold, hold and hold.to
     r.hold:SetShown(hold and true or false)
+    local guard = A.here.defensives and not e.dead and e.guard or nil
+    if guard and (r.guardOf ~= guard or r.guardTo ~= guard.to) then
+        r.guard.tex:SetTexture(guard.icon or SpellIcon(guard.spell))
+        if guard.to then r.guard.cd:SetCooldown(guard.from, guard.to - guard.from) else r.guard.cd:Clear() end
+    end
+    r.guardOf, r.guardTo = guard, guard and guard.to
+    r.guard:SetShown(guard and true or false)
     r.aim:SetText(Aim(e))
     -- The next hold's length on each (½, ¼, IMM), once play has proven the server's rule.
     A.Spells.Groups(e, groups)
@@ -474,10 +486,12 @@ local function Sample()
             visible = true, yards = 14 + i * 13, inRange = sampled ~= "arena" and i < 6 or nil }
     end
     if sampled ~= "arena" then return end
-    -- The whole row: a Polymorph and its ½ on the first, a Kick and a Blink in his
-    -- lane; the second targets you.
+    -- The whole row: a Polymorph and its ½ on the first, Shield Wall (871,
+    -- octowow.st/db) after his health, a Kick and a Blink in his lane; the second
+    -- targets you.
     local now, e, poly = GetTime(), samples[1], "Interface\\Icons\\Spell_Nature_Polymorph"
     e.hold = { icon = poly, from = now, to = now + 8, rank = 5 }
+    e.guard = { spell = 871, from = now, to = now + 10, rank = 2 }
     e.recent = { incap = { { icon = poly, level = 1, from = now } } }
     e.cds = { { icon = "Interface\\Icons\\Ability_Kick", at = now, secs = 10 },
         { icon = "Interface\\Icons\\Spell_Arcane_Blink", at = now - 5, secs = 15 } }

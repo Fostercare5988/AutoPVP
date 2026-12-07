@@ -56,7 +56,8 @@ local PARTS = { { "realm", "Realm names" }, { "yards", "Distance" }, { "casts", 
     { "trinket", "PvP trinket" }, { "targets", "Target count", "How many of your group target him." },
     { "healers", "Healers", "A green + before one seen healing others of his team." },
     { "range", "In range", "A green edge on an enemy within 80 yards, and their count in the title." },
-    { "power", "Power bar" }, { "cooldowns", "Cooldowns", "His big cooldowns, where his cast bar shows." } }
+    { "power", "Power bar" }, { "cooldowns", "Cooldowns", "His big cooldowns, where his cast bar shows." },
+    { "defensives", "Defensives", "Ice Block, Divine Shield, Evasion and the like, after his health, with their time left." } }
 local OBJECTIVES = { wsg = { "objectives", "Flag return" }, ab = { "objectives", "Bases" },
     av = { "objectives", "Towers and graveyards", "And the mines." } }
 local RACIALS = {}
@@ -66,7 +67,8 @@ for i, r in ipairs(A.Rows.RACIALS) do RACIALS[i] = { r[1], r[2] } end
 -- window keeps it as one number, a bit for each option, value 1 the first (ClassicAPI
 -- Settings/Blizzard_Settings.lua:545); the number is made from the switches whenever it
 -- is read, so each stays a plain true or false in the saved table.
-local BIT = { 1, 2, 4, 8, 16, 32, 64, 128 }
+local BIT = { 1 }
+for i = 2, 16 do BIT[i] = BIT[i - 1] * 2 end
 local function Ticks(page, variable, label, t, list, defaults)
     local options, default = Settings.CreateControlTextContainer(), 0
     for i, o in ipairs(list) do
