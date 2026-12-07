@@ -52,6 +52,50 @@ local function Countdown(lower)
     return n and (unit == "m" and n * 60 or n)
 end
 
+-- A dropped Warsong flag goes back by itself after a while, unless picked up or
+-- returned by a player ("returned to its base by X"). The while is the server's:
+-- measured from the drop to a return no player made (db.flagReturn, the last 5), and
+-- counted down after a drop once the last two agree within a second. UNVERIFIED:
+-- MaNGOS cores wait 10 s; how OctoWoW words the return (any line of that flag but a
+-- pickup or a player's return ends the measure).
+local FLAG_NAMES = { Alliance = { "alliance flag", "silverwing flag" }, Horde = { "horde flag", "warsong flag" } }
+local FLAG_ICON = { Alliance = "Interface\\Icons\\INV_BannerPVP_02", Horde = "Interface\\Icons\\INV_BannerPVP_01" }
+local dropped = {}
+local function ReturnTime()
+    local t = db.flagReturn
+    local a, b = t[#t], t[#t - 1]
+    if a and b and math.abs(a - b) <= 1 then return (a + b) / 2 end
+end
+local function Returned(secs)
+    local t = db.flagReturn
+    if #t >= 5 then
+        for i = 1, #t - 1 do t[i] = t[i + 1] end
+        t[#t] = nil
+    end
+    t[#t + 1] = math.floor(secs * 10 + 0.5) / 10
+end
+local function FlagLine(flag, lower)
+    if string.find(lower, "captured the " .. FLAG_NAMES[flag][1], 1, true) then
+        dropped[flag] = nil
+        return wsgBars:Start(flag, flag .. " flag", 23, FLAG_ICON[flag], { color = A.COLORS[flag], say = flag .. " flag back in" })
+    end
+    local named
+    for _, name in ipairs(FLAG_NAMES[flag]) do named = named or string.find(lower, name, 1, true) end
+    if not named then return end
+    if string.find(lower, "dropped", 1, true) then
+        dropped[flag] = GetTime()
+        local secs = ReturnTime()
+        if secs then wsgBars:Start(flag, flag .. " flag", secs, FLAG_ICON[flag], { color = A.COLORS[flag], say = flag .. " flag back in" }) end
+    elseif string.find(lower, "picked up", 1, true) then
+        dropped[flag] = nil
+        wsgBars:Stop(flag)
+    elseif dropped[flag] then
+        if not string.find(lower, " by ", 1, true) then Returned(GetTime() - dropped[flag]) end
+        dropped[flag] = nil
+        wsgBars:Stop(flag)
+    end
+end
+
 -- GAP: no battleground objective event; the server's English lines are read for
 -- the base, the side, the player and the moment. A DLL should give an objective
 -- event (node, state, side, player) or the map POI state with its time left.
@@ -98,12 +142,8 @@ local function ReadLine(msg, event)
             avBars:Stop(node)
         end
     elseif zone == "Warsong Gulch" then
-        for _, flag in ipairs({ "Alliance", "Horde" }) do
-            if string.find(lower, "captured the " .. string.lower(flag) .. " flag", 1, true) then
-                wsgBars:Start(flag, flag .. " flag", 23, "Interface\\Icons\\INV_BannerPVP_0" .. (flag == "Horde" and 1 or 2),
-                    { color = A.COLORS[flag], say = flag .. " flag back in" })
-            end
-        end
+        FlagLine("Alliance", lower)
+        FlagLine("Horde", lower)
         A.Carriers.Line(msg)
     end
 end
@@ -406,6 +446,7 @@ A.OnZone(function()
     end
     CountDead()
     table.wipe(A.owner)
+    table.wipe(dropped)
     seen[1], seen[2] = {}, {}
     for _, g in ipairs({ start, abBars, avBars, wsgBars }) do g:Clear() end
     if O.pending then O.pending:Cancel(); O.pending = nil end

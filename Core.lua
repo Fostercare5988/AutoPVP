@@ -14,10 +14,11 @@ A.MASK = "Interface\\AddOns\\AutoPVP\\Textures\\RoundedMask"
 
 -- What is the same everywhere, and what the play taught: the Arathi ticks and flag
 -- spots, the arena match log, which holds share diminishing returns, the last arena
--- team, whether the map's flags place the carriers, the spirit healers' clock.
+-- team, whether the map's flags place the carriers, the spirit healers' clock, how
+-- long a dropped Warsong flag lies.
 A.DEFAULTS = { queueOnLogin = false, popAlert = true, minimap = true, minimapAngle = 290 }
 local LEARNED = { places = true, ticks = true, spots = true, arenaLog = true, shares = true, lastFoes = true,
-    carrierMap = true, waves = true }
+    carrierMap = true, waves = true, flagReturn = true }
 
 -- The places: each has its own settings, hidden racials and frame positions (the
 -- player, 2026-12-04: "when we make settings for WSG, those settings should be
