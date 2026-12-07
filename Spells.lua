@@ -12,11 +12,9 @@ local S = {}
 A.Spells = S
 
 -- Mechanics by ID (### C_Spell.GetSpellMechanicByID's table): how strong the hold
--- is (the strongest shows), and its diminishing-returns group. OctoWoW publishes
--- no rules: the groups of MaNGOS cores (polymorph, sap and gouge share one),
--- halved each time, immune after the third, 15 s after the last one ends, are
--- measured in play (below) and shown only once proven: no guessing (the player,
--- 2026-11-30: "I dont want ANY guessing to happen").
+-- is (the strongest shows), and its group: the holds that may share diminishing
+-- returns. Which do is learned in play (below) and shown only once proven: no
+-- guessing (the player, 2026-11-30: "I dont want ANY guessing to happen").
 local HOLD = {
     [25] = { 6 },                    -- invulnerable: Divine Shield, Ice Block
     [18] = { 5, "banish" }, [1] = { 5, "charm" },
@@ -66,25 +64,76 @@ local function CooldownOf(spell)
     return cdOf[spell]
 end
 
--- What the play taught about a group (db.dr[group] = { agreed, disagreed }): a
--- hold that ran the shortened time agrees, one that outlasted it disagrees.
--- Two agreements and none against: known. Two against and none for: the group
--- has no diminishing returns here. Else unproven: measured, never shown.
-local function Rule(group)
-    local t = db.dr[group]
-    local yes, no = t and t[1] or 0, t and t[2] or 0
-    if no >= 2 and yes == 0 then return "none" end
-    if yes >= 2 and no == 0 then return "known" end
-    return "unproven"
+-- Which holds share diminishing returns, by spell name (ranks are one): two spells of
+-- a group share them or not, and a spell shares with itself unless it has none. Each
+-- pair is learned in play (db.shares["A|B"] = { agree, disagree }): a hold after one
+-- it may share with ran the shortened time (agree) or outlasted it by a second
+-- (disagree), by the MaNGOS cores' rule each vote tests: halved each time, immune
+-- after the third, 15 s after the newest of a chain ends. Two agreements and none
+-- against: shared; two against and none for: not shared; else unproven, measured and
+-- never shown. One kind per mechanic could never be proven: in the 2026-12 match
+-- logs a stun after a stun ran its full 5 s, other stuns half.
+local keys = {} -- each pair's key, made once
+local function Key(a, b)
+    if a > b then a, b = b, a end
+    local row = keys[a] or {}
+    keys[a] = row
+    if not row[b] then row[b] = a .. "|" .. b end
+    return row[b]
 end
-local function Learn(e, h, now)
-    if not (h.full and h.level and h.level >= 2) then return end
-    local ran, expect = now - h.from, h.full * (FACTOR[h.level] or 0)
-    local t = db.dr[h.group] or { 0, 0 }
-    db.dr[h.group] = t
+local function Share(a, b)
+    local t = db.shares[Key(a, b)]
+    local yes, no = t and t[1] or 0, t and t[2] or 0
+    if yes >= 2 and no == 0 then return true end
+    if no >= 2 and yes == 0 then return false end
+end
+-- His recent holds of a group, oldest first: holding him, or ended under 15 s ago.
+-- Kept in order by hand (table.remove stops shrinking a table on Lua 5.0, Track.lua).
+local function Trim(list, now)
+    local n = 0
+    for i = 1, #list do
+        local h = list[i]
+        list[i] = nil
+        if not (h.ended and h.ended + RESET <= now) then n = n + 1; list[n] = h end
+    end
+end
+-- A new hold's place: after the newest recent hold proven to share with it (that
+-- one's level + 1), else first. One recent hold of an unproven pair and no proven
+-- chain: the hold tests that pair, with no level shown. Anything more: no level.
+local function Chain(h, list)
+    local best, test, unsure
+    for _, o in ipairs(list) do
+        local s = Share(o.name, h.name)
+        if s then
+            if not o.level then unsure = true elseif not best or o.level > best.level then best = o end
+        elseif s == nil then
+            unsure = unsure or test ~= nil
+            test = o
+        end
+    end
+    if unsure then return end
+    if not test then
+        h.prev, h.level = best, best and best.level + 1 or 1
+        if h.level > 3 then h.prev, h.level = nil, nil end
+    elseif not best and test.level and test.level < 3 then
+        h.test = test
+    end
+end
+-- At a hold's end its run votes on the pair it tested or chained from. Not when his
+-- trinket or a racial ended it, nor a hold so short that run whole it reads shortened.
+local function Vote(e, h, now)
+    local other = h.prev or h.test
+    if not (other and h.full) or h.lost then return end
+    if e.trinketAt and now - e.trinketAt < 1 or e.racialAt and now - e.racialAt < 1 then return end
+    local level = h.level or other.level + 1
+    local ran, expect = now - h.from, h.full * FACTOR[level]
+    if h.full - expect < 1.5 then return end
+    local t = db.shares[Key(other.name, h.name)] or { 0, 0 }
+    db.shares[Key(other.name, h.name)] = t
     if ran > expect + 1 then t[2] = t[2] + 1
     elseif math.abs(ran - expect) <= 0.7 then t[1] = t[1] + 1 end
-    A.Log("dr", string.format("%s %s %d: %.1f of %.1f s", e.name, h.group, h.level, ran, h.full))
+    A.Log("dr", string.format("%s %s (%d) after %s (%d) %d: %.1f of %.1f s", e.name, h.name, h.spell,
+        other.name, other.spell, level, ran, h.full))
 end
 
 -- The strongest hold on him is the one his row shows (e.hold).
@@ -96,6 +145,12 @@ local function Top(e)
     e.hold = best
 end
 local function Draw(e) A.Rows.Row(e) end
+-- A hold's end: its chain's window is open 15 s more, then its icon goes.
+local function End(e, h, now)
+    h.ended = now
+    h.wake = C_Timer.NewTimer(RESET, function() h.wake = nil; Draw(e) end)
+end
+local EMPTY = {}
 
 -- An aura on him (Track.lua). seen: up when he came into view, so its start
 -- is not known and it counts for no diminishing returns.
@@ -104,70 +159,80 @@ function S.Aura(e, a, seen)
     if not kind then return end
     local now = GetTime()
     e.holds = e.holds or {}
-    local h = { spell = a.spellId, rank = kind[1], group = kind[2], from = now }
+    local h = { spell = a.spellId, name = a.name or GetSpellInfo(a.spellId) or "", rank = kind[1], group = kind[2], from = now }
     local full = a.duration and a.duration > 0 and a.duration or nil
     if kind[2] and not seen then
-        e.dr = e.dr or {}
-        local st = e.dr[kind[2]] or { level = 0, active = 0 }
-        e.dr[kind[2]] = st
-        st.level = (st.active > 0 or st.resetAt and now < st.resetAt) and st.level + 1 or 1
-        st.active, st.resetAt, st.spell = st.active + 1, nil, a.spellId
-        h.level, h.full = st.level, full
-        if st.wake then st.wake:Cancel(); st.wake = nil end
+        e.recent = e.recent or {}
+        local list = e.recent[kind[2]] or {}
+        e.recent[kind[2]] = list
+        Trim(list, now)
+        Chain(h, list)
+        h.full, h.listed = full, true
+        list[#list + 1] = h
     end
-    local factor = h.level and Rule(h.group) == "known" and FACTOR[h.level] or 1
     h.to = seen and a.expirationTime and a.expirationTime > 0 and a.expirationTime
-        or full and now + full * factor or nil
+        or full and now + full * (h.level and FACTOR[h.level] or 1) or nil
     e.holds[a.auraInstanceID] = h
     Top(e)
     Draw(e)
 end
--- An aura gone from him: its hold ends, and its group's window starts.
+-- An aura gone from him: its hold ends and votes.
 function S.Removed(e, id)
     local h = e.holds and e.holds[id]
     if not h then return end
     e.holds[id] = nil
     local now = GetTime()
-    local st = h.level and e.dr and e.dr[h.group]
-    if st then
-        st.active = math.max(0, st.active - 1)
-        if st.active == 0 then
-            st.resetAt = now + RESET
-            if st.wake then st.wake:Cancel() end
-            st.wake = C_Timer.NewTimer(RESET, function() st.wake = nil; Draw(e) end)
-        end
-        Learn(e, h, now)
+    if h.listed then
+        End(e, h, now)
+        Vote(e, h, now)
     end
     Top(e)
     Draw(e)
 end
--- Coming into view, dead or a new match: what was held is read again.
+-- Coming into view or dead: what holds him is read again. A hold lost so ends for
+-- its chain now, and votes nothing.
 function S.Clear(e)
+    local now = GetTime()
+    for _, h in pairs(e.holds or EMPTY) do
+        if h.listed and not h.ended then h.lost = true; End(e, h, now) end
+    end
     if e.holds then table.wipe(e.holds) end
     e.hold = nil
 end
-local EMPTY = {}
 function S.Reset(e)
     S.Clear(e)
-    for _, st in pairs(e.dr or EMPTY) do if st.wake then st.wake:Cancel() end end
-    e.dr = nil
+    for _, list in pairs(e.recent or EMPTY) do
+        for _, h in ipairs(list) do if h.wake then h.wake:Cancel(); h.wake = nil end end
+    end
+    e.recent = nil
     if e.cdWake then e.cdWake:Cancel(); e.cdWake = nil end
     e.cds = nil
 end
 
--- The proven groups to show, newest first (out[i] = st), and each one's label.
--- Asked at every redraw of a row: no table or function is made.
+-- The chains whose next hold's length is proven, newest first (out[i] = the chain's
+-- newest hold, its spell and level): the spell proven to share with itself, and no
+-- recent hold of its group unproven with it. Asked at every redraw of a row: no table
+-- or function is made.
 local LABEL = {}
 for n = 1, 3 do LABEL[n] = NEXT_COLOR[n] .. NEXT[n] .. "|r" end
-function S.Label(st) return LABEL[math.min(st.level, 3)] end
-local function Newest(a, b) return (a.resetAt or 1e9) > (b.resetAt or 1e9) end
+function S.Label(h) return LABEL[math.min(h.level, 3)] end
+local function Proven(list, h, i)
+    if not h.level or Share(h.name, h.name) ~= true then return false end
+    for j = 1, #list do
+        local s = j ~= i and Share(list[j].name, h.name)
+        if s == nil or s and j > i then return false end -- unproven, or a newer one of its chain
+    end
+    return true
+end
+local function Newest(a, b) return a.from > b.from end
 function S.Groups(e, out)
     for i = #out, 1, -1 do out[i] = nil end
     local now = GetTime()
-    for group, st in pairs(e.dr or EMPTY) do
-        if st.level > 0 and (st.active > 0 or st.resetAt and now < st.resetAt) and (e.sample or Rule(group) == "known") then
-            out[#out + 1] = st
-            st.group = group
+    for _, list in pairs(e.recent or EMPTY) do
+        if not e.sample then Trim(list, now) end
+        for i = 1, #list do
+            local h = list[i]
+            if h.level and (e.sample or Proven(list, h, i)) then out[#out + 1] = h end
         end
     end
     if #out > 1 then table.sort(out, Newest) end

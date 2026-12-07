@@ -471,7 +471,7 @@ local function Sample()
     -- lane; the second targets you.
     local now, e, poly = GetTime(), samples[1], "Interface\\Icons\\Spell_Nature_Polymorph"
     e.hold = { icon = poly, from = now, to = now + 8, rank = 5 }
-    e.dr = { incap = { level = 1, active = 1, icon = poly } }
+    e.recent = { incap = { { icon = poly, level = 1, from = now } } }
     e.cds = { { icon = "Interface\\Icons\\Ability_Kick", at = now, secs = 10 },
         { icon = "Interface\\Icons\\Spell_Arcane_Blink", at = now - 5, secs = 15 } }
     samples[2].aim = "|cffff3030> YOU|r"
