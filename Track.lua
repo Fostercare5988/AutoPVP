@@ -416,8 +416,12 @@ local function Count()
         if n ~= (e.count or 0) then e.count = n; view.Row(e) end
     end
 end
+-- Only while a row shows the count: with the frame or its "Target count" switched off a
+-- target change counts nothing and draws no row (a full redraw of each row whose count
+-- changed, in Alterac Valley many a second). Switched on, it counts at once (OnPlace).
 function T.Recount()
-    if not counting then counting = C_Timer.NewTimer(0, Count) end
+    local s = A.zone.set
+    if not counting and s.show and s.targets then counting = C_Timer.NewTimer(0, Count) end
 end
 -- Your target or focus changed: only the borders that change are drawn (a sweep
 -- look moves your target up to 15 times).
@@ -492,4 +496,5 @@ A.OnPlace(function()
     if view then InView() end
     Healers()
     FollowSoon()
+    T.Recount()
 end)
