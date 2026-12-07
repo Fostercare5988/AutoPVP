@@ -82,11 +82,12 @@ local function FlagLine(flag, lower)
     local named
     for _, name in ipairs(FLAG_NAMES[flag]) do named = named or string.find(lower, name, 1, true) end
     if not named then return end
-    if string.find(lower, "dropped", 1, true) then
+    -- The phrases whole: a name has no space, so "Droppedbear" is never a drop.
+    if string.find(lower, "was dropped", 1, true) then
         dropped[flag] = GetTime()
         local secs = ReturnTime()
         if secs then wsgBars:Start(flag, flag .. " flag", secs, FLAG_ICON[flag], { color = A.COLORS[flag], say = flag .. " flag back in" }) end
-    elseif string.find(lower, "picked up", 1, true) then
+    elseif string.find(lower, "was picked up", 1, true) then
         dropped[flag] = nil
         wsgBars:Stop(flag)
     elseif dropped[flag] then
