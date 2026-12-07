@@ -257,6 +257,12 @@ local function Auras(e, info)
 end
 
 -- Casts ------------------------------------------------------------------------
+-- The cast bars' switch: off, a cast starts no timer and draws no row; its events come
+-- only for Arathi Basin's flag watch ("Opening" casts, Follow).
+local function Bars()
+    local s = A.zone.set
+    return s.show and s.casts
+end
 local function Cast(e, channel)
     local name, icon, start, finish, locked, _
     if channel then
@@ -267,6 +273,7 @@ local function Cast(e, channel)
     if not (name and start and finish) then return end
     e.castName, e.castIcon, e.castFrom, e.castTo, e.channel, e.castLocked = name, icon, start / 1000, finish / 1000, channel, locked
     if not channel and string.find(name, "^Opening") then A.FlagWatch.Opening(e) end
+    if not Bars() then return end
     -- A cast with no stop leaves at its end.
     if e.castTimer then e.castTimer:Cancel() end
     e.castDone = e.castDone or function() e.castTimer = nil; Draw(e) end
@@ -276,7 +283,7 @@ end
 local function StopCast(e)
     e.castTo = nil
     if e.opening then A.FlagWatch.Stopped(e) end
-    Draw(e)
+    if Bars() then Draw(e) end
 end
 
 local HANDLE = {
@@ -325,6 +332,8 @@ local HANDLE = {
 }
 -- The first mode that needs it.
 local NEEDS = { UNIT_HEALTH = 1, UNIT_AURA_DELTA = 1, UNIT_VISIBILITY_CHANGED = 1, UNIT_TARGET = 3, UNIT_POWER_UPDATE = 3 }
+local BAR = { UNIT_SPELLCAST_START = true, UNIT_SPELLCAST_CHANNEL_START = true, UNIT_SPELLCAST_STOP = true,
+    UNIT_SPELLCAST_INTERRUPTED = true, UNIT_SPELLCAST_CHANNEL_STOP = true }
 local watch = CreateFrame("Frame")
 watch:SetScript("OnEvent", function(_, event, guid, a2, a3)
     local e = byGUID[guid]
@@ -338,9 +347,12 @@ local function Follow()
     for _, e in ipairs(list) do
         if e.guid then guids[#guids + 1] = e.guid end
     end
-    local power = A.zone.set.show and A.zone.set.power -- the power bar's switch stops its event too
+    local s = A.zone.set
+    local power = s.show and s.power -- the power bar's switch stops its event too
+    local casts = Bars() or s.flagWatch -- and the cast bars' theirs
     for event in pairs(HANDLE) do
-        if #guids > 0 and mode >= (NEEDS[event] or 2) and (event ~= "UNIT_POWER_UPDATE" or power) then
+        if #guids > 0 and mode >= (NEEDS[event] or 2) and (event ~= "UNIT_POWER_UPDATE" or power)
+            and (casts or not BAR[event]) then
             watch:RegisterGUIDEvent(event, unpack(guids))
         else
             watch:UnregisterGUIDEvent(event)
