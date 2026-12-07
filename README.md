@@ -18,8 +18,9 @@ place up once, and it is there when you enter.
 **The enemy team**
 
 - One row for each enemy: health, cast bar, PvP trinket and racial cooldowns, distance and line of
-  sight, stealth, raid mark, and how many of your group target each one. Left click targets, right
-  click focuses, Shift-click tells your team.
+  sight, stealth, raid mark, and how many of your group target each one. A green **+** marks a
+  healer: one seen healing his team. Left click targets, right click focuses, Shift-click tells
+  your team.
 - In arenas also: mana, whom each enemy targets, crowd control with its time left, diminishing
   returns, cooldowns and pets. The other team is looked for from the moment you enter. A slot stays
   "?" until the game shows who is there.
@@ -28,15 +29,28 @@ place up once, and it is there when you enter.
 
 **The battleground**
 
-- Timers for Arathi bases, Alterac towers, graveyards and mines, the Warsong flag, the game start and
-  the spirit healer. Ctrl-click announces one.
-- Both Warsong flag carriers, with health, stacks and distance.
+- Timers for Arathi bases, Alterac towers, graveyards and mines, the Warsong flags (back after a
+  capture, and a dropped one's return), the game start and the spirit healer. Ctrl-click announces
+  one.
+- Both Warsong flag carriers, with health, stacks and distance, the enemy carrier's also when he is
+  out of sight (grey).
 - The Arathi Basin estimate: win or loss, when, and the bases you need.
 - A warning when an enemy opens a flag in Arathi Basin.
 
 **The open world**
 
 - The enemy players around you, with level, class, health and distance.
+
+**Learned while you play**
+
+Some numbers are the server's own, and OctoWoW publishes none of them. AutoPVP measures them quietly
+and shows them only once your games have proven them; until then they are simply not on screen:
+
+- which crowd control shortens which (diminishing returns), spell by spell;
+- the spirit healer's clock, so the wave shows from the moment you enter;
+- how long a dropped Warsong flag lies before it goes back;
+- whether the map's flag places give the enemy carrier's distance;
+- the Arathi Basin resource ticks.
 
 ## Settings
 
@@ -61,10 +75,10 @@ sounds of where you are. Right-click it for the settings.
 | --- | --- |
 | `/autopvp q` | Queue everything ticked; `q wsg`, `ab`, `av` or `arena` queues one |
 | `/autopvp leave` | Leave your queues |
-| `/autopvp efc` | Target the enemy flag carrier |
+| `/autopvp efc` | Target the enemy flag carrier; `fc` targets yours |
 | `/autopvp sap` | Sap the enemy on the stealth card, your target kept |
 
-Key Bindings > AutoPVP: a key to target or focus enemy 1 to 5.
+Key Bindings > AutoPVP: a key to target or focus enemy 1 to 5, and to target either flag carrier.
 
 ## DLLs it calls
 

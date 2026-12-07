@@ -3,7 +3,7 @@
 ## Notes: Battlegrounds, arenas and open-world PvP: queues, timers, enemy frames, flag carriers and stealth warnings, with settings for each place
 ## Author: Fostercare5988
 ## X-Maintainer: Fostercare5988
-## Version: 1.0.0
+## Version: 1.1.0
 ## IconTexture: Interface\AddOns\AutoPVP\media\AutoPVP-Icon
 ## SavedVariables: AutoPVPDB
 ## LoadSavedVariablesFirst: 1
