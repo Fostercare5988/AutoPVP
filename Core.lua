@@ -389,9 +389,8 @@ function A.YardText(yards, blocked)
     end
     return text
 end
--- UnitXP's line of sight (dllmain.cpp "inSight": true, false, or nil when it
--- cannot tell). UNVERIFIED: that UnitXP takes a GUID for the unit; nil leaves the
--- yards in their colour.
+-- UnitXP's line of sight (README ### Units: "inSight" gives true or false, nil when a
+-- unit does not exist; a unit may be a GUID in hex). nil leaves the yards in their colour.
 function A.Blocked(unit)
-    return UnitXP and UnitXP("inSight", "player", unit) == false or false
+    return UnitXP("inSight", "player", unit) == false
 end

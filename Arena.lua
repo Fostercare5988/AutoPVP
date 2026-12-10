@@ -149,7 +149,7 @@ local function Look(how, tries, Next)
 end
 local function Cycle() return UnitXP("target", "nextEnemyInCycle") and true or false end
 -- GAP: the client gets no arenaN units; a DLL should give the opponents. UnitXP's
--- enemy cycle (dllmain.cpp:170) moves your target, so it runs only while you have
+-- enemy cycle (README ### Targeting) moves your target, so it runs only while you have
 -- none and a slot of the team has no GUID; after 20 s every third second.
 local sweep, ticks, plates = nil, 0, {} -- plates: filled at each tick
 local function Stop()
