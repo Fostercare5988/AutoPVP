@@ -10,6 +10,7 @@
 Core.lua
 Bars.lua
 Queue.lua
+Promote.lua
 Objectives.lua
 Track.lua
 Roster.lua

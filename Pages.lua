@@ -19,6 +19,7 @@ SettingsPanel:HookScript("OnHide", function() A.Preview(nil) end)
 
 local TIP = {
     queue = "Queue now and Queue at login queue it.",
+    promote = "While you lead the raid, everyone else is made an assistant, one at a time.",
     release = "Not with a Soulstone or Reincarnation ready.",
     leave = "Stops your cast and leaves; off to stay for the scoreboard.",
     rejoin = "The same battleground with its teams, or the arena type on the first page. Three tries.",
@@ -134,6 +135,7 @@ local function Page(place)
 
     if defaults.leave ~= nil then
         Header(layout, "Match")
+        if defaults.promote ~= nil then Switch("promote", "Make everyone assistant") end
         if defaults.release ~= nil then Switch("release", "Release when you die") end
         Switch("leave", "Leave when it ends")
         Switch("rejoin", "Queue again after leaving")

@@ -14,6 +14,7 @@ place up once, and it is there when you enter.
 - Queues the battlegrounds you tick and an arena (skirmish or rated), with one button or at login.
 - A pop rings, flashes the taskbar and counts down the invite.
 - After a match it can leave and queue again, and in a battleground release your spirit.
+- In Alterac Valley, while you lead the raid, everyone else is made an assistant.
 
 **The enemy team**
 
