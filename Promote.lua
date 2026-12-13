@@ -60,7 +60,7 @@ raid:SetScript("OnEvent", Next)
 -- Only in Alterac Valley with the switch on: elsewhere, or off, the roster is not followed.
 local function Sync()
     if A.zone.match == "Alterac Valley" and A.zone.set.promote then
-        raid:RegisterEvent("RAID_ROSTER_UPDATE")
+        raid:RegisterEvent("RAID_ROSTER_UPDATE") -- vanillaforge-ignore: roster-event-pair (the ranks: GROUP_ROSTER_UPDATE is "members changed", Events.md)
         raid:RegisterEvent("PARTY_LEADER_CHANGED")
         Next()
     else

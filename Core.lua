@@ -179,10 +179,10 @@ A.On("ZONE_CHANGED_NEW_AREA", ReadAgain)
 local OTHER = { Alliance = "Horde", Horde = "Alliance" }
 A.OTHER = OTHER
 function A.MySide() return side or UnitFactionGroup("player") end
--- Unit functions take a group member's name (### Unit tokens (names)).
+-- Unit functions take a group member's name (### Unit tokens (names)); a battleground's
+-- raid is your home group (### UnitInAnyGroup([unit [, partyIndex]])).
 function A.InGroup(name)
-    return UnitInRaid(name) or UnitInParty(name) or (string.find(name, "-", 1, true)
-        and (UnitInRaid(A.StripRealm(name)) or UnitInParty(A.StripRealm(name)))) or false
+    return UnitInAnyGroup(name) or (string.find(name, "-", 1, true) and UnitInAnyGroup(A.StripRealm(name))) or false
 end
 function A.Token(name)
     return UnitTokenFromName(name, true)
