@@ -148,7 +148,8 @@ local function Look(how, tries, Next)
     Z.looking = nil
 end
 -- UnitXP's cycle looks as far as it is told (README ### Targeting: the range in yards,
--- else UXP_TargetFarRange, 41). UNVERIFIED: that it takes more than the setting's 61.
+-- else UXP_TargetFarRange, 41). Past the setting's 61 too: the v94 release notes give
+-- "a large range, such as 1000" to keep the old unlimited reach.
 local function Cycle() return UnitXP("target", "nextEnemyInCycle", REACH) and true or false end
 -- GAP: the client gets no arenaN units; a DLL should give the opponents. UnitXP's
 -- enemy cycle (README ### Targeting) moves your target, so it runs only while you have
