@@ -110,13 +110,14 @@ end
 -- game close in between (db.plateRange, Core.lua). UNVERIFIED: that the other team
 -- has plates behind the gates (attackable then, the match log) and that 80 yards
 -- reaches across. Only plates the player has switched on are drawn.
+local REACH = 80 -- yards: the plates, UnitXP's cycle and the Tab look, while the search runs
 local function Widen(on)
     if on and not db.plateRange then
         local range = GetCVar("NameplateRange")
-        if not tonumber(range) or tonumber(range) >= 80 then return end
+        if not tonumber(range) or tonumber(range) >= REACH then return end
         db.plateRange = range
-        SetCVar("NameplateRange", "80")
-        A.Log("plates", "range " .. range .. " to 80")
+        SetCVar("NameplateRange", tostring(REACH))
+        A.Log("plates", "range " .. range .. " to " .. REACH)
     elseif not on and db.plateRange then
         SetCVar("NameplateRange", db.plateRange)
         db.plateRange = nil
@@ -146,7 +147,9 @@ local function Look(how, tries, Next)
     end
     Z.looking = nil
 end
-local function Cycle() return UnitXP("target", "nextEnemyInCycle") and true or false end
+-- UnitXP's cycle looks as far as it is told (README ### Targeting: the range in yards,
+-- else UXP_TargetFarRange, 41). UNVERIFIED: that it takes more than the setting's 61.
+local function Cycle() return UnitXP("target", "nextEnemyInCycle", REACH) and true or false end
 -- GAP: the client gets no arenaN units; a DLL should give the opponents. UnitXP's
 -- enemy cycle (README ### Targeting) moves your target, so it runs only while you have
 -- none and a slot of the team has no GUID; after 20 s every third second.
@@ -178,7 +181,7 @@ local function Sweep()
     -- takes effect, and that the game takes 80; the match log says "via tab".
     local reach = Missing() > 0 and GetCVar("targetNearestDistance")
     if reach then
-        SetCVar("targetNearestDistance", "80")
+        SetCVar("targetNearestDistance", tostring(REACH))
         Look("tab", 5, TargetNearestEnemy)
         SetCVar("targetNearestDistance", reach)
     end
