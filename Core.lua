@@ -72,8 +72,7 @@ for _, place in ipairs(A.PLACES) do Fill(db.places[place.key], place.defaults, {
 function A.Print(text) DEFAULT_CHAT_FRAME:AddMessage("|cffff9e38AutoPVP|r " .. text) end
 function A.Gold(text) return "|cffffd100" .. text .. "|r" end
 function A.Announce(text)
-    SendChatMessage(text, A.zone.pvp and "BATTLEGROUND" or GetNumRaidMembers() > 0 and "RAID"
-        or GetNumPartyMembers() > 0 and "PARTY" or "SAY")
+    SendChatMessage(text, A.zone.pvp and "BATTLEGROUND" or IsInRaid() and "RAID" or IsInGroup() and "PARTY" or "SAY")
 end
 function A.StripRealm(name) return (string.gsub(name, "%-.*$", "")) end
 -- A name in its class colour, the realm left off; each made once.

@@ -28,8 +28,7 @@ end
 -- the first enemy), and a teammate who leaves still had an opposite number.
 local size, most = nil, 0
 local function Ourselves()
-    local raid = GetNumRaidMembers()
-    most = math.max(most, raid > 0 and raid or GetNumPartyMembers() + 1)
+    most = math.max(most, GetNumGroupMembers(), 1) -- "### GetNumGroupMembers([groupType])": 0 solo
     return most
 end
 function Z.Size() return size or Ourselves() end

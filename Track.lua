@@ -416,7 +416,7 @@ local counts, counting = {}, nil
 local function Count()
     counting = nil
     table.wipe(counts)
-    local raid = GetNumRaidMembers() > 0
+    local raid = IsInRaid()
     for i = raid and 5 or 1, raid and #GROUP or 4 do
         local g = UnitGUID(TARGET[GROUP[i]])
         if g then counts[g] = (counts[g] or 0) + 1 end
