@@ -175,8 +175,8 @@ local function See(unit, guid)
 end
 
 -- Plates that wait: a name not cached yet, or a player not attackable yet,
--- read again on their own UNIT_NAME_UPDATE or UNIT_FLAGS (### Unit tokens (nameplateN)).
--- UNVERIFIED: that a stranger's PvP flag change fires UNIT_FLAGS on his plate.
+-- read again on their own UNIT_NAME_UPDATE or UNIT_FLAGS (### Unit tokens (nameplateN);
+-- a plate gets every unit event, his PvP flag's too: ClassicAPI src/unit/TokenEvents.cpp).
 local plates, waiting, tokens = CreateFrame("Frame"), {}, {}
 local function Waiting()
     for i = #tokens, 1, -1 do tokens[i] = nil end

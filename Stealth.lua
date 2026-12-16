@@ -75,8 +75,8 @@ end
 -- One who hides in your view leaves it a moment later unless you see through his
 -- stealth (Track.lua's hidAt): the card waits that moment, or every hider in sight
 -- flashed it with its sound (the player, 2026-12-06: "In AV I get the Stealth Card
--- popup+sound very often and I am NOT seeing anybody"). UNVERIFIED: that the server
--- takes him out of view within half a second; the arena log has each "out of view".
+-- popup+sound very often and I am NOT seeing anybody"). In the arena log (to 2026-12-15) ten
+-- of ten who hid in view were out of it within a tenth of a second.
 local WAIT = 0.5
 -- Called on every change of an enemy's stealth, view or death (Track.lua's Draw).
 function C.Detect(e)

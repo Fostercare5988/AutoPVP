@@ -3,11 +3,12 @@
 -- the Alterac Valley page). As the game's raid window does it: the roster's name to
 -- PromoteToAssistant (FrameXML Blizzard_RaidUI.lua:319, UnitPopup.lua:647); rank 0 is a
 -- member, 1 an assistant, 2 the leader (UnitPopup.lua:391). One request is out at a time
--- and the next goes when the roster shows its answer (RAID_ROSTER_UPDATE, which the raid
--- window follows for ranks and for who is online: RaidFrame.lua:9), so the server is
--- never sent 39 at once. One still a member (no answer in 2 s, or back in the raid after
--- leaving it) is asked again 10 s after his last ask, three times in a row at most: asked
--- once only, Fugdig-NZ stayed a member all match (the player, 2026-12-11).
+-- and the next goes when the roster shows its answer (GROUP_ROSTER_UPDATE, once a frame after
+-- any RAID_ROSTER_UPDATE, which tells of ranks and of who is online: ClassicAPI
+-- src/group/RosterUpdate.cpp), so the server is never sent 39 at once. One still a member
+-- (no answer in 2 s, or back in the raid after leaving it) is asked again 10 s after his
+-- last ask, three times in a row at most: asked once only, Fugdig-NZ stayed a member all
+-- match (the player, 2026-12-11).
 local _, A = ...
 local ANSWER, AGAIN, TRIES = 2, 10, 3
 local raid = CreateFrame("Frame")
@@ -60,7 +61,7 @@ raid:SetScript("OnEvent", Next)
 -- Only in Alterac Valley with the switch on: elsewhere, or off, the roster is not followed.
 local function Sync()
     if A.zone.match == "Alterac Valley" and A.zone.set.promote then
-        raid:RegisterEvent("RAID_ROSTER_UPDATE") -- vanillaforge-ignore: roster-event-pair (the ranks: GROUP_ROSTER_UPDATE is "members changed", Events.md)
+        raid:RegisterEvent("GROUP_ROSTER_UPDATE")
         raid:RegisterEvent("PARTY_LEADER_CHANGED")
         Next()
     else

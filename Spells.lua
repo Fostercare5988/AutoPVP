@@ -90,7 +90,7 @@ local function Share(a, b)
     if no >= 2 and yes == 0 then return false end
 end
 -- His recent holds of a group, oldest first: holding him, or ended under 15 s ago.
--- Kept in order by hand (table.remove stops shrinking a table on Lua 5.0, Track.lua).
+-- Kept in order by hand (KNOWN_PATTERNS KP-65).
 local function Trim(list, now)
     local n = 0
     for i = 1, #list do
@@ -317,7 +317,7 @@ function S.Groups(e, out)
 end
 
 -- His spell cast (Track.lua): a big cooldown starts. e.cds, newest first;
--- kept in order by hand (table.remove stops shrinking a table on Lua 5.0, Track.lua).
+-- kept in order by hand (KNOWN_PATTERNS KP-65).
 -- Drop takes out the spell cast again, or with `now` every cooldown over by then.
 local function Drop(cds, spell, now)
     local n = 0

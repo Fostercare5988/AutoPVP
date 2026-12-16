@@ -66,8 +66,8 @@ end
 T.Draw = Draw
 
 -- Whom he targets (### Unit tokens (GUID literals): "0x...target"), read when he
--- comes into view and on each UNIT_TARGET by his GUID. UNVERIFIED: that the
--- engine sends UNIT_TARGET to a GUID registration of a unit with no token.
+-- comes into view and on each UNIT_TARGET by his GUID (a unit with no token gets it too:
+-- ClassicAPI src/unit/TokenEvents.cpp, "GUIDs").
 local function Aim(e)
     local g = e.visible and UnitGUID(e.guid .. "target") or nil
     if g == e.aim then return end
@@ -385,8 +385,8 @@ local function Gone(e)
     A.Stealth.Undetect(e)
     A.Spells.Reset(e)
 end
--- Shifted by hand: table.remove stops shrinking a table grown by t[#t + 1] on
--- Lua 5.0 (wowlua.py, seen in play).
+-- Shifted by hand: table.remove stops shrinking a table grown by t[#t + 1]
+-- (KNOWN_PATTERNS KP-65, seen in play).
 function T.Remove(e)
     for i = 1, #list do
         if list[i] == e then
