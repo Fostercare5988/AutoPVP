@@ -16,16 +16,18 @@ A.Spells = S
 -- returns. Which do is learned in play (below) and shown only once proven: no
 -- guessing (the player, 2026-11-30: "I dont want ANY guessing to happen"). Only a
 -- debuff holds him: his own buffs carry mechanics too (octowow.st/db, 2026-12-07: Ice
--- Block is "frozen", which is a root here; Divine Shield and Blessing of Protection
--- "invulnerable"), and they are his defensives (below).
+-- Block is "frozen", as Freezing Trap is; Divine Shield and Blessing of Protection
+-- "invulnerable"), and they are his defensives (below). Every class's holds read in
+-- OctoWoW's Spell.dbc, 2026-12-16: each carries its mechanic, and "frozen" (13) is
+-- Freezing Trap, a stun.
 local HOLD = {
     [18] = { 5, "banish" }, [1] = { 5, "charm" },
     [17] = { 5, "incap" }, [14] = { 5, "incap" }, [12] = { 5, "stun" },
     [5] = { 5, "fear" }, [22] = { 5, "fear" }, [24] = { 5, "horror" },
     [2] = { 5, "disorient" }, [10] = { 5, "sleep" }, [20] = { 5, "shackle" },
-    [9] = { 3, "silence" }, [3] = { 2, "disarm" }, [7] = { 1, "root" }, [13] = { 1, "root" },
+    [13] = { 5, "freeze" }, [9] = { 3, "silence" }, [3] = { 2, "disarm" }, [7] = { 1, "root" },
 }
-local INTERRUPT = 26 -- MECHANIC_INTERRUPT (vmangos SpellDefines.h). UNVERIFIED that Kick, Pummel, Counterspell, Earth Shock carry it.
+local INTERRUPT = 26 -- MECHANIC_INTERRUPT (vmangos SpellDefines.h): Kick, Pummel, Shield Bash, Counterspell, Earth Shock, Spell Lock
 local FACTOR = { 1, 0.5, 0.25 }
 local RESET = 15
 local NEXT = { "½", "¼", "IMM" }

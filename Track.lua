@@ -19,7 +19,6 @@ local HIDES = { [1784] = "STEALTH", [1785] = "STEALTH", [1786] = "STEALTH", [178
     [11327] = "VANISH", [11329] = "VANISH", [1856] = "VANISH", [1857] = "VANISH",
     [5215] = "PROWL", [6783] = "PROWL", [9913] = "PROWL",
     [20580] = "MELD", [3680] = "INVIS POT", [11392] = "INVIS POT", [4079] = "CLOAK" }
-local TIMED = { [3680] = 15, [11392] = 18, [4079] = 10 }
 T.LABEL = { STEALTH = "|cffc7b5ffSTEALTH|r", PROWL = "|cffd2c2ffPROWL|r", VANISH = "|cffd2c2ffVANISH|r",
     MELD = "|cffc7b5ffMELD|r", ["INVIS POT"] = "|cff00ffffINVIS POT|r", CLOAK = "|cff00ffffCLOAK|r",
     INVIS = "|cff00ffffINVIS|r" }
@@ -43,20 +42,22 @@ local function Hides(spell)
     return HIDES[spell] or nil
 end
 T.Hides = Hides
--- How long a hiding lasts when its end is not seen: the table's, else an
--- invisibility's own time (NamPower GetSpellDuration, base).
+-- How long a hiding lasts when its end is not seen: an invisibility's or a cloak's own
+-- time (NamPower GetSpellDuration, base). A stealth has none.
+local TIMED = { INVIS = true, ["INVIS POT"] = true, CLOAK = true }
 local function Timed(spell, label)
-    if TIMED[spell] then return TIMED[spell] end
-    if label == "INVIS" then
-        local ms = GetSpellDuration(spell, 1)
-        return ms and ms > 0 and ms / 1000 or nil
-    end
+    local ms = TIMED[label] and GetSpellDuration(spell, 1)
+    return ms and ms > 0 and ms / 1000 or nil
 end
 -- The PvP trinket (52317 Insignia, all crowd control) and the Immune effects: 3 min (confirmed in play).
 local TRINKET = { [52317] = true, [5579] = true, [23273] = true, [23274] = true, [23276] = true, [23277] = true }
--- Racials and their cooldowns (octowow.st/db ?spells=-4, 2026-11-14), by race.
-T.RACIAL = { [20600] = 180, [20594] = 180, [20580] = 60, [20589] = 90, [20572] = 120, [7744] = 150,
-    [20549] = 150, [20554] = 180, [26296] = 180, [26297] = 180 }
+-- The racials used in a fight (octowow.st/db ?spells=-4, 2026-11-14), each with the
+-- client's own cooldown in seconds (NamPower GetSpellRecField; Shadowmeld's is its category's).
+T.RACIAL = {}
+for _, spell in ipairs({ 20600, 20594, 20580, 20589, 20572, 7744, 20549, 20554, 26296, 26297 }) do
+    T.RACIAL[spell] = math.max(GetSpellRecField(spell, "recoveryTime") or 0,
+        GetSpellRecField(spell, "categoryRecoveryTime") or 0) / 1000
+end
 
 -- Every change of his stealth, view or death is drawn: the stealth card's look.
 local function Draw(e)
