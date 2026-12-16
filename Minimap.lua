@@ -95,9 +95,9 @@ button:SetScript("OnClick", function()
 end)
 button:SetScript("OnEnter", Tip)
 button:SetScript("OnLeave", function() GameTooltip:Hide() end)
-button:SetScript("OnDragStart", function() GameTooltip:Hide(); this:SetScript("OnUpdate", Drag) end)
-button:SetScript("OnDragStop", function() this:SetScript("OnUpdate", nil) end)
-button:SetScript("OnHide", function() this:SetScript("OnUpdate", nil) end)
+button:SetScript("OnDragStart", function(self) GameTooltip:Hide(); self:SetScript("OnUpdate", Drag) end)
+button:SetScript("OnDragStop", function(self) self:SetScript("OnUpdate", nil) end)
+button:SetScript("OnHide", function(self) self:SetScript("OnUpdate", nil) end)
 Place()
 
 -- The page's switch.
