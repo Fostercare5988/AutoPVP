@@ -149,9 +149,10 @@ local function ReadLine(msg, event)
     end
 end
 
--- The spirit healer wave: one for the whole battleground, every 30 s or so
--- (as on MaNGOS cores, whose clock starts when the battleground is made, not
--- when you enter; UNVERIFIED on OctoWoW). Nothing shows until a wave is seen.
+-- The spirit healer wave: one for the whole battleground (as on MaNGOS cores), every 30 s
+-- (the server's countdown read twice in one match, three times over, 2026-12-11 to 12-13:
+-- 29.5, 30.0 and 60.1 s apart). When it falls differs from match to match: 12 readings of
+-- 9 matches fit no clock, so nothing shows until a wave is seen.
 -- Exact: the server's own countdown while you stand dead at a healer (as the
 -- stock popup reads it). Rough ("~"): a dead group member alive again, which
 -- may lag or be a priest's resurrection; it never moves an exact wave. Exact
@@ -173,12 +174,12 @@ local function ShowWave()
     wave:Start("wave", "Spirit healer", at - GetTime(), "Interface\\Icons\\Spell_Holy_Resurrection",
         { guess = guessed, onEnd = ShowWave, say = "Ress in" })
 end
-function A.WaveSeen(at, exact, period)
+function A.WaveSeen(at, exact)
     if not (A.zone.match) or (W.exact and not exact) then return end
     if exact then
         local k = W.first and math.floor((at - W.first) / W.period + 0.5) or 0
         if not W.first or k > 0 and math.abs(at - (W.first + k * W.period)) > 1.5 then
-            W.first, W.period = at, period or 30 -- the first, or one that disagrees: measure again from here
+            W.first, W.period = at, 30 -- the first, or one that disagrees: measure again from here
         elseif k > 0 then
             W.period = (at - W.first) / k
         end
@@ -188,55 +189,12 @@ function A.WaveSeen(at, exact, period)
     ShowWave()
     A.Roster.WaveMoved()
 end
--- The wave's clock over matches. If the server keeps one wave for a battleground from
--- when it was made, every exact wave of every match falls on a whole number of one
--- period of the battleground's run time (### GetBattlefieldInstanceRunTime: the stock
--- score window's "Time elapsed", WorldStateFrame.lua:601). db.waves keeps the last 12
--- exact readings, { run time of the wave, when the battleground began }; once three or
--- more from two matches or more fit one period within a second, a match shows its
--- waves from the moment you are in it. UNVERIFIED: where the run time starts; readings
--- that do not fit one period leave it unproven, and nothing shows.
-local function RunTime()
-    local ms = GetBattlefieldInstanceRunTime()
-    return ms and ms > 0 and ms / 1000 or nil
-end
-local function Period()
-    local list, sum, squares, two = db.waves, 0, 0, false
-    if #list < 3 then return end
-    for _, r in ipairs(list) do
-        local n = math.floor(r[1] / 30 + 0.5)
-        if n < 1 then return end
-        sum, squares = sum + r[1] * n, squares + n * n
-        two = two or math.abs(r[2] - list[1][2]) > 5
-    end
-    local p = sum / squares -- the period that fits them best
-    for _, r in ipairs(list) do
-        if math.abs(r[1] - math.floor(r[1] / 30 + 0.5) * p) > 1 then return end
-    end
-    return two and p or nil
-end
-local function Record(left)
-    local run = RunTime()
-    if not run then return end
-    local list = db.waves
-    if #list >= 12 then
-        for i = 1, #list - 1 do list[i] = list[i + 1] end
-        list[#list] = nil
-    end
-    list[#list + 1] = { run + left, math.floor(time() - run + 0.5) }
-end
--- The next wave from the learned clock, before any is seen.
-local function Predict()
-    if W.at or not A.zone.match then return end
-    local p, run = Period(), RunTime()
-    if p and run then A.WaveSeen(GetTime() + (math.floor(run / p) + 1) * p - run, true, p) end
-end
--- UNVERIFIED: whole seconds or not; a reading of 0 (the answer not in yet) is read again once.
+-- Whole seconds, rounded down (WoW.exe 1.12.1, 0x48DEE0): the wave is half a second later
+-- on average. A reading of 0 (the answer not in yet) is read again once.
 local function ReadHealer(again)
     local left = GetAreaSpiritHealerTime()
     if left and left > 0 then
-        Record(left)
-        A.WaveSeen(GetTime() + left, true)
+        A.WaveSeen(GetTime() + left + 0.5, true)
     elseif not again then C_Timer.After(0.5, function() ReadHealer(true) end) end
 end
 
@@ -400,7 +358,7 @@ end
 -- Chat lines, world states and the healers are listened to only inside a battleground.
 local MATCH = { "CHAT_MSG_BG_SYSTEM_NEUTRAL", "CHAT_MSG_BG_SYSTEM_ALLIANCE", "CHAT_MSG_BG_SYSTEM_HORDE", "CHAT_MSG_SYSTEM",
     "CHAT_MSG_MONSTER_YELL", "CHAT_MSG_RAID_BOSS_EMOTE", "CHAT_MSG_MONSTER_EMOTE", "AREA_SPIRIT_HEALER_IN_RANGE",
-    "UPDATE_WORLD_STATES", "PLAYER_UNGHOST", "GROUP_ROSTER_UPDATE", "UPDATE_BATTLEFIELD_STATUS" }
+    "UPDATE_WORLD_STATES", "PLAYER_UNGHOST", "GROUP_ROSTER_UPDATE" }
 local RAID = {}
 for i = 1, 40 do RAID[i] = "raid" .. i end
 -- The group's dead: back alive is a rough wave, about half a second after it
@@ -425,8 +383,6 @@ f:SetScript("OnEvent", function(_, event, a1)
         A.WaveSeen(GetTime() - 0.5, false) -- your own corpse run looks the same: rough
     elseif event == "GROUP_ROSTER_UPDATE" then
         CountDead()
-    elseif event == "UPDATE_BATTLEFIELD_STATUS" then
-        Predict() -- the run time comes with the status
     else
         ReadLine(a1 or "", event)
         if event ~= "CHAT_MSG_MONSTER_YELL" then A.Queue.CheckEnd() end
@@ -453,7 +409,6 @@ A.OnZone(function()
     if O.pending then O.pending:Cancel(); O.pending = nil end
     NewMatch()
     ShowWave()
-    Predict()
 end)
 -- A preview began or ended, or Arathi Basin was entered (a reload inside it shows the estimate at once).
 A.OnPlace(Estimate)

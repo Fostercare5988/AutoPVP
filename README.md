@@ -48,7 +48,6 @@ Some numbers are the server's own, and OctoWoW publishes none of them. AutoPVP m
 and shows them only once your games have proven them; until then they are simply not on screen:
 
 - which crowd control shortens which (diminishing returns), spell by spell;
-- the spirit healer's clock, so the wave shows from the moment you enter;
 - how long a dropped Warsong flag lies before it goes back;
 - whether the map's flag places give the enemy carrier's distance;
 - the Arathi Basin resource ticks.
