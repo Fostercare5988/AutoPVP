@@ -43,15 +43,16 @@ end
 -- loading screen out still reads the arena: nobody new is taken in (Z.over).
 function Z.Ended(rows)
     Z.over = Z.over or GetBattlefieldWinner() ~= nil
-    A.Log("scores", rows .. " rows" .. (Z.over and ", match over" or ""))
+    if rows > 0 then A.Log("scores", rows .. " rows" .. (Z.over and ", match over" or "")) end
     return Z.over
 end
 
 -- The server's own list: "S2C_SCOREBOARD;winner;count;name|team|x:name|team|x"
 -- (Turtle_ArenaUI.lua:276; delimiters ";" ":" "|"). Your row gives your team, any
 -- other team's row is an enemy. The match log (read 2026-11-28): before the gates
--- it lists your team only, and both teams the moment they open (61 s), as the
--- scoreboard does; asked every 5 s, the answer came 0.1 s after an ask.
+-- it lists your team only, and both teams the moment they open (a minute after the
+-- loading screen in seven of eight matches, 20 s after it in one), as the scoreboard does;
+-- the answer comes 0.1 s after an ask: every 5 s, and each second around that minute.
 local function Scoreboard(msg)
     local rows = msg and string.match(msg, "^S2C_SCOREBOARD;[^;]*;[^;]*;(.*)$")
     if not rows then return end
@@ -107,9 +108,10 @@ end
 -- (### NAME_PLATE_UNIT_ADDED, ### C_NamePlate.GetNamePlateGUIDs). While the sweep
 -- runs, SuperWoW's NameplateRange (10 to 80 yards, its Features.md) is at 80; it is
 -- put back when the team is found or you leave, and at the next login should the
--- game close in between (db.plateRange, Core.lua). UNVERIFIED: that the other team
--- has plates behind the gates (attackable then, the match log) and that 80 yards
--- reaches across. Only plates the player has switched on are drawn.
+-- game close in between (db.plateRange, Core.lua). Only plates the player has switched
+-- on are drawn. Eight matches logged to 2026-12-15: no plate, cycle or Tab look found an
+-- enemy before the gates opened (those known from the last match came into view as they
+-- did); two pets or totems named their owners.
 local REACH = 80 -- yards: the plates, UnitXP's cycle and the Tab look, while the search runs
 local function Widen(on)
     if on and not db.plateRange then
@@ -162,7 +164,7 @@ end
 local function Sweep()
     if Z.over or Missing() == 0 then return Stop() end
     ticks = ticks + 1
-    if ticks % 5 == 1 and #list < Z.Size() then
+    if (ticks % 5 == 1 or ticks > 55 and ticks < 70) and #list < Z.Size() then
         RequestArenaScoreInfo()
         R.AskScores()
     end
