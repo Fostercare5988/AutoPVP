@@ -52,11 +52,10 @@ end
 -- The PvP trinket (52317 Insignia, all crowd control) and the Immune effects: 3 min (confirmed in play).
 local TRINKET = { [52317] = true, [5579] = true, [23273] = true, [23274] = true, [23276] = true, [23277] = true }
 -- The racials used in a fight (octowow.st/db ?spells=-4, 2026-11-14), each with the
--- client's own cooldown in seconds (NamPower GetSpellRecField; Shadowmeld's is its category's).
+-- client's own cooldown in seconds (### GetSpellBaseCooldown: its own or its category's).
 T.RACIAL = {}
 for _, spell in ipairs({ 20600, 20594, 20580, 20589, 20572, 7744, 20549, 20554, 26296, 26297 }) do
-    T.RACIAL[spell] = math.max(GetSpellRecField(spell, "recoveryTime") or 0,
-        GetSpellRecField(spell, "categoryRecoveryTime") or 0) / 1000
+    T.RACIAL[spell] = (GetSpellBaseCooldown(spell) or 0) / 1000
 end
 
 -- Every change of his stealth, view or death is drawn: the stealth card's look.

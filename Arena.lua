@@ -76,7 +76,7 @@ end
 -- the client has not got yet ("Unknown": another realm's player at the start).
 local known = {}
 local function Named(guid, how)
-    if not guid or known[guid] or not string.find(guid, "^0x00000000") then return end
+    if not guid or known[guid] or not C_PlayerInfo.GUIDIsPlayer(guid) then return end
     if not byGUID[guid] then
         if not (UnitExists(guid) and UnitIsPlayer(guid)) or UnitIsDeadOrGhost(guid) then return end
         if not A.Ours(guid) then R.Sight(guid, how) end
@@ -86,7 +86,7 @@ end
 -- A caster that is no player: a totem pulsing its buff, a pet. Only a caster that is
 -- a unit now counts: a buff a pet carried in from outside names nobody here.
 local function Creature(guid)
-    if not guid or known[guid] or string.find(guid, "^0x00000000") or not UnitExists(guid) then return end
+    if not guid or known[guid] or C_PlayerInfo.GUIDIsPlayer(guid) or not UnitExists(guid) then return end
     known[guid] = true
     A.Pets.Sight(guid)
 end
@@ -104,12 +104,13 @@ function Z.Owner(guid)
     R.Learn(e, guid, "owner")
 end
 
--- The nameplates need no line of sight: through the gates they are the widest net
--- (### NAME_PLATE_UNIT_ADDED, ### C_NamePlate.GetNamePlateGUIDs). While the sweep
--- runs, SuperWoW's NameplateRange (10 to 80 yards, its Features.md) is at 80; it is
--- put back when the team is found or you leave, and at the next login should the
--- game close in between (db.plateRange, Core.lua). Only plates the player has switched
--- on are drawn. Eight matches logged to 2026-12-15: no plate, cycle or Tab look found an
+-- The nameplates (### NAME_PLATE_UNIT_ADDED, ### C_NamePlate.GetNamePlateGUIDs) look
+-- all round, through walls only with UnitXP's UXP_ModernNameplateDistance off (it is on
+-- by default). While the sweep runs, SuperWoW's NameplateRange (10 to 80 yards) is at
+-- 80; it is put back when the team is found or you leave, and at the next login should
+-- the game close in between (db.plateRange, Core.lua). Not ClassicAPI's
+-- nameplateMaxDistance: SuperWoW's range "takes precedence" (its Features.md). Only
+-- plates the player has switched on are drawn. Eight matches logged to 2026-12-15: no plate, cycle or Tab look found an
 -- enemy before the gates opened (those known from the last match came into view as they
 -- did); two pets or totems named their owners.
 local REACH = 80 -- yards: the plates, UnitXP's cycle and the Tab look, while the search runs

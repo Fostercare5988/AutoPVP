@@ -3,7 +3,8 @@
 -- defensives and his big cooldowns. Every number is the client's own spell data, which
 -- the server's patches set: no spell table to keep up to date.
 --   ### C_Spell.GetSpellMechanicByID: a spell's mechanic (the ID table there).
---   NamPower GetSpellRecField: "effectMechanic", "recoveryTime", "categoryRecoveryTime".
+--   ### GetSpellBaseCooldown: a spell's own cooldown, or its category's when longer.
+--   NamPower GetSpellRecField: "effectMechanic".
 --   ### C_UnitAuras (Caster & timing): an aura's duration and expirationTime on
 --   another unit come from the cast the client saw, without diminishing returns.
 local _, A = ...
@@ -59,8 +60,7 @@ end
 -- A cooldown worth a slot: 15 s or more, or an interrupt (any length). 0: none.
 local function CooldownOf(spell)
     if not cdOf[spell] then
-        local secs = math.max(GetSpellRecField(spell, "recoveryTime") or 0,
-            GetSpellRecField(spell, "categoryRecoveryTime") or 0) / 1000
+        local secs = (GetSpellBaseCooldown(spell) or 0) / 1000
         local kick = false
         for _, m in ipairs(Mechanics(spell)) do kick = kick or m == INTERRUPT end
         cdOf[spell] = (secs >= 15 or kick and secs > 0) and secs or 0

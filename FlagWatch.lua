@@ -2,9 +2,7 @@
 -- starting an Opening cast, or one who comes out of stealth at a flag his side does
 -- not hold and stands there. Flag spots are learned from the assault and defend lines.
 -- Positions: ### UnitPosition(unit), the C_PlayerInfo form: positionX (north)
--- first. The spots are saved as x, y in that order. Before ClassicAPI 1.24.1 it
--- gave y first (its commit 0e70023 swapped the values, not only the labels), and
--- the old read, y then x, saved the same world order: the spots stand.
+-- first. The spots are saved as x, y in that order.
 local _, A = ...
 local db = A.db
 local FW = {}

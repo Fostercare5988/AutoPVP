@@ -194,11 +194,11 @@ local function Plate(token)
         Wait(token, true)
     end
 end
--- A far caster or aura: players only (a player GUID starts 0x00000000), one look
+-- A far caster or aura: players only (### C_PlayerInfo.GUIDIsPlayer(guid)), one look
 -- per GUID. A dead enemy cannot be attacked but is still one: looked at again.
 local notEnemy = {}
 local function Far(guid)
-    if byGUID[guid] or notEnemy[guid] or not string.find(guid, "^0x00000000") then return end
+    if byGUID[guid] or notEnemy[guid] or not C_PlayerInfo.GUIDIsPlayer(guid) then return end
     if not See(guid, guid) and UnitExists(guid) and not UnitIsDeadOrGhost(guid) then notEnemy[guid] = true end -- vanillaforge-ignore: visibility-polled (one look per far GUID)
 end
 local ON = {
