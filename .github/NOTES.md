@@ -1,3 +1,11 @@
+**New in 1.2.0**
+
+- Arenas: an enemy's big defensive (Ice Block, Divine Shield, Shield Wall, Evasion and the like) shows after his health, with its time. A tick in *Rows show* turns it off.
+- Arenas: Freezing Trap counts as a full crowd control with its own diminishing returns, and an enemy's own Ice Block or Divine Shield no longer shows as crowd control on him.
+- Arenas: the enemy names come sooner as the gates open, and the search for the other team looks as far as 80 yards.
+- Alterac Valley: while you lead the raid, everyone else is made an assistant. A switch on its page turns it off.
+- The spirit healer countdown is about half a second more exact.
+
 **New in 1.1.1**
 
 - Less work in big battlegrounds: with the enemy frame, its target count or its cast bars switched off, AutoPVP no longer keeps counting targets or following casts for them.
