@@ -72,7 +72,7 @@ local function Returned(secs)
         for i = 1, #t - 1 do t[i] = t[i + 1] end
         t[#t] = nil
     end
-    t[#t + 1] = math.floor(secs * 10 + 0.5) / 10
+    t[#t + 1] = math.round(secs, 1)
 end
 local function FlagLine(flag, lower)
     if string.find(lower, "captured the " .. FLAG_NAMES[flag][1], 1, true) then
@@ -177,7 +177,7 @@ end
 function A.WaveSeen(at, exact)
     if not (A.zone.match) or (W.exact and not exact) then return end
     if exact then
-        local k = W.first and math.floor((at - W.first) / W.period + 0.5) or 0
+        local k = W.first and math.round((at - W.first) / W.period) or 0
         if not W.first or k > 0 and math.abs(at - (W.first + k * W.period)) > 1.5 then
             W.first, W.period = at, 30 -- the first, or one that disagrees: measure again from here
         elseif k > 0 then
@@ -216,10 +216,10 @@ local function Learn(s, res, bases, now)
         local t = db.ticks[bases]
         if t and t.gain == gain then
             -- A late tick moves the average a little instead of replacing it.
-            t.every = math.floor((t.every * t.n + every) / (t.n + 1) * 100 + 0.5) / 100
+            t.every = math.round((t.every * t.n + every) / (t.n + 1), 2)
             t.n = math.min(t.n + 1, 10)
         else
-            db.ticks[bases] = { gain = gain, every = math.floor(every + 0.5), n = 1 }
+            db.ticks[bases] = { gain = gain, every = math.round(every), n = 1 }
         end
     end
     s.res, s.at = res, now

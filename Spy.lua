@@ -33,7 +33,7 @@ local function Tooltip(row)
     GameTooltip:SetOwner(row, "ANCHOR_LEFT")
     GameTooltip:SetText(e.name, 1, 1, 1)
     GameTooltip:AddLine("Level " .. (e.level > 0 and e.level or "??") .. " " .. (e.race or "") .. " " .. (e.className or ""), 0.9, 0.9, 0.9)
-    GameTooltip:AddLine(math.floor((e.hp or 1) * 100 + 0.5) .. "% health" .. (e.yards and ", " .. e.yards .. " yards" or ""), 0.9, 0.9, 0.9)
+    GameTooltip:AddLine(math.round((e.hp or 1) * 100) .. "% health" .. (e.yards and ", " .. e.yards .. " yards" or ""), 0.9, 0.9, 0.9)
     if e.stealth then GameTooltip:AddLine(e.stealth, 1, 0.25, 0.25) end
     GameTooltip:AddLine(e.visible and "In view" or "Seen " .. math.floor(GetTime() - e.seenAt) .. " s ago", 0.7, 0.7, 0.7)
     GameTooltip:Show()

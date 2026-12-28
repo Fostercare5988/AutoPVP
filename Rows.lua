@@ -29,7 +29,7 @@ end
 -- Built once: a redraw on every health change makes no strings or tables.
 local PCT, NUM, UNSEEN, LAST, HEALS = A.PCT, {}, {}, {}, {}
 for i = 0, 100 do NUM[i] = tostring(i) end
-local function Percent(e) return e.hp and math.floor(e.hp * 100 + 0.5) end
+local function Percent(e) return e.hp and math.round(e.hp * 100) end
 
 -- A cooldown's number fits inside its icon (the player, 2026-11-23): "3m" above a
 -- minute, "45" below, in a font sized to the icon.
@@ -358,7 +358,7 @@ local function DrawDuel(r, e, hold)
     -- His cooldowns, newest by the trinket, while no cast covers the lane.
     local n = 0
     if A.here.cooldowns and e.cds and not e.dead and not r.cast:IsShown() then
-        n = math.min(#e.cds, math.max(1, math.floor(A.here.width * 0.75 / (A.here.height + 2))))
+        n = math.clamp(math.floor(A.here.width * 0.75 / (A.here.height + 2)), 1, #e.cds)
     end
     for i = 1, math.max(n, #r.lane) do
         local b = r.lane[i]

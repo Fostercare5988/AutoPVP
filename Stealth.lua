@@ -36,7 +36,7 @@ local function Line(e)
 end
 local function Measure()
     local d = A.Yards(onCard.guid, true)
-    return d and math.floor(d + 0.5)
+    return d and math.round(d)
 end
 local function Look()
     local n = Measure()

@@ -377,7 +377,7 @@ end
 local CLOSE, WIDE, BLOCKED = {}, {}, {}
 function A.YardText(yards, blocked)
     if not yards then return "" end
-    local n = math.floor(yards + 0.5)
+    local n = math.round(yards)
     local close = A.place == "arena" or A.place == "world"
     local cache = blocked and BLOCKED or close and CLOSE or WIDE
     local text = cache[n]

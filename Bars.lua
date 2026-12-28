@@ -64,8 +64,8 @@ local function Size(g)
         r:SetHeight(h)
         r.icon:SetWidth(h)
         r.icon:SetHeight(h)
-        r.label:SetFont("Fonts\\ARIALN.TTF", math.floor(h * 0.55 + 0.5), "OUTLINE")
-        r.clock:SetFont("Fonts\\ARIALN.TTF", math.floor(h * 0.6 + 0.5), "OUTLINE")
+        r.label:SetFont("Fonts\\ARIALN.TTF", math.round(h * 0.55), "OUTLINE")
+        r.clock:SetFont("Fonts\\ARIALN.TTF", math.round(h * 0.6), "OUTLINE")
         r:ClearAllPoints()
         r:SetPoint("TOPLEFT", g, "TOPLEFT", 0, -(i - 1) * (h + 2))
     end
@@ -135,7 +135,7 @@ Draw = function(g)
         end
     end
     if g.sized ~= #g.rows then g.sized = #g.rows; Size(g) end
-    g:SetHeight(math.max(1, math.min(#list, g.max)) * (A.here.barHeight + 2))
+    g:SetHeight(math.clamp(#list, 1, g.max) * (A.here.barHeight + 2))
     g:SetShown(#list > 0 and not off)
 end
 

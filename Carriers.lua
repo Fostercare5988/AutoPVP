@@ -60,7 +60,7 @@ Card("Horde", 100)
 local function Health(c, guid)
     local hp, max = guid and UnitHealth(guid) or 0, guid and UnitHealthMax(guid) or 0
     c.health:SetValue(max > 0 and hp / max or 1)
-    c.pct:SetText(max > 0 and A.PCT[math.floor(hp / max * 100 + 0.5)] or "")
+    c.pct:SetText(max > 0 and A.PCT[math.round(hp / max * 100)] or "")
 end
 -- GAP: where a carrier out of view is. The server sends both carriers' places for the
 -- map (UIParent.xml:23 asks each frame, WorldMapFrame.lua:608 draws them) as shares of
@@ -155,7 +155,7 @@ local function Look()
         if y and k.visible then Check(side, y) end
         if not (y or k.visible) and Proven() then y = MapYards(side) end
         if k.visible or y or k.yards then -- k.yards: the last drawn, gone when the map loses him
-            local n = y and math.floor(y + 0.5)
+            local n = y and math.round(y)
             if not k.visible then k.blocked, k.away = true, true
             elseif k.away or A.lookTick % 5 == 0 or k.blocked == nil then k.blocked, k.away = A.Blocked(k.guid), nil end
             if n ~= k.yards or k.blocked ~= k.drawnBlocked then

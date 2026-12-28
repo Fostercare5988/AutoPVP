@@ -98,7 +98,7 @@ local function Range()
                 if not px then px, py = POS("player") end
                 if px then
                     local dx, dy = px - e.lastX, py - e.lastY
-                    n = math.floor(math.sqrt(dx * dx + dy * dy) + 0.5)
+                    n = math.round(math.sqrt(dx * dx + dy * dy))
                 end
             else
                 e.lastX, aged = nil, true
@@ -106,7 +106,7 @@ local function Range()
             if n ~= e.lastYards then e.lastYards = n; view.Yards(e) end
         end
         local yards = e.visible and A.Yards(e.guid, true)
-        local n = yards and math.floor(yards + 0.5) or nil
+        local n = yards and math.round(yards) or nil
         local blocked = e.blocked or false
         if not n then blocked = false
         elseif A.lookTick % 5 == 0 or e.blocked == nil then blocked = A.Blocked(e.guid) end
